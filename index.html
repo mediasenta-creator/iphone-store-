@@ -1376,8 +1376,18 @@
                     const { data: artRows } = await supabaseClient.from('articles').select('*').order('id', { ascending: false });
                     if (artRows && artRows.length > 0) articlesData = artRows;
 
-                    const { data: ordRows } = await supabaseClient.from('orders').select('*').order('created_at', { ascending: false });
-                    if (ordRows) ordersData = ordRows;
+                    // Orders are private: only fetch them after the signed-in user
+                    // has passed the is_store_admin() authorization check.
+                    if (isAdminAuthenticated) {
+                        const { data: ordRows, error: ordersError } = await supabaseClient
+                            .from('orders')
+                            .select('*')
+                            .order('created_at', { ascending: false });
+                        if (ordersError) throw ordersError;
+                        ordersData = ordRows || [];
+                    } else {
+                        ordersData = [];
+                    }
 
                 } catch (err) {
                     console.warn("Đang dùng dữ liệu dự phòng do chưa tạo đủ bảng trên Supabase:", err);
