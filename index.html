@@ -1,0 +1,2743 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#D70018">
+    <title>CellphoneS - Hệ thống bán lẻ iPhone chính hãng VN/A</title>
+    <!-- Tải Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tải Font Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Tải Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Tải Supabase JS SDK v2 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        cps: {
+                            red: '#D70018',
+                            darkred: '#b30014',
+                            lightred: '#ffebed',
+                            bg: '#f4f6f8',
+                            text: '#444444'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .product-card {
+            box-shadow: 0 1px 2px 0 rgba(60,64,67,.1), 0 2px 6px 2px rgba(60,64,67,.15);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .product-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 4px 12px 0 rgba(60,64,67,.15), 0 6px 16px 2px rgba(60,64,67,.1);
+        }
+        .discount-badge {
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 31"><path fill="%23D70018" d="M0 0h80v24c0 3.866-3.134 7-7 7H7c-3.866 0-7-3.134-7-7V0z"/><path fill="%23990011" d="M0 0l5 5v-5H0z"/></svg>') no-repeat;
+            background-size: cover;
+        }
+    </style>
+</head>
+<body class="bg-cps-bg text-cps-text font-sans antialiased selection:bg-cps-red selection:text-white overflow-x-hidden">
+
+    <!-- ==================== GIAO DIỆN KHÁCH HÀNG (STOREFRONT) ==================== -->
+    <div id="storefront-view">
+        <!-- Top Banner Quảng Cáo -->
+        <div class="bg-[#e9efff] text-xs py-1.5 px-4 border-b border-blue-100 hidden sm:block">
+            <div class="max-w-7xl mx-auto flex justify-between items-center text-gray-700 font-medium">
+                <div class="flex items-center space-x-6">
+                    <span id="ui-topbar-1" class="flex items-center gap-1.5 text-cps-red font-semibold">
+                        <i class="fa-solid fa-rotate"></i> Thu cũ giá ngon - Lên đời tiết kiệm
+                    </span>
+                    <span id="ui-topbar-2" class="flex items-center gap-1.5">
+                        <i class="fa-solid fa-shield-halved text-blue-600"></i> Sản phẩm Chính hãng - Xuất VAT đầy đủ
+                    </span>
+                    <span id="ui-topbar-3" class="hidden md:flex items-center gap-1.5">
+                        <i class="fa-solid fa-truck-fast text-green-600"></i> Giao nhanh - Miễn phí cho đơn 300k
+                    </span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button onclick="openOrderLookupModal()" class="hover:text-cps-red transition font-semibold cursor-pointer">
+                        <i class="fa-solid fa-magnifying-glass-location mr-1"></i>Tra cứu đơn hàng
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Header Chính (Tối ưu gọn gàng trên cả Mobile và PC) -->
+        <header class="bg-cps-red sticky top-0 z-40 shadow-md">
+            <div class="max-w-7xl mx-auto px-2.5 sm:px-4 py-2 sm:py-2.5 flex items-center justify-between gap-2 sm:gap-4">
+                
+                <!-- Logo & Danh mục -->
+                <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                    <a href="#" onclick="resetFilters()" id="ui-brand-logo" class="flex items-center gap-1.5 text-white font-extrabold text-lg sm:text-2xl tracking-tight shrink-0">
+                        <span>cellphone</span><span class="bg-white text-cps-red px-1.5 py-0.5 rounded-md text-base sm:text-xl leading-none font-black">S</span>
+                    </a>
+                    
+                    <button onclick="toggleCategoryMenu()" class="hidden md:flex items-center gap-2 bg-white/20 hover:bg-white/30 text-white px-3 py-2 rounded-lg text-xs font-semibold transition cursor-pointer">
+                        <i class="fa-solid fa-bars text-base"></i>
+                        <span>Danh mục</span>
+                    </button>
+
+                    <!-- Chọn khu vực xem giá -->
+                    <div class="hidden lg:flex items-center gap-1.5 bg-white/20 hover:bg-white/30 text-white px-2.5 py-1.5 rounded-lg text-xs cursor-pointer transition" onclick="cycleLocation()">
+                        <i class="fa-solid fa-location-dot text-sm"></i>
+                        <div class="leading-tight">
+                            <div class="text-[10px] opacity-90">Xem giá tại</div>
+                            <div class="font-semibold flex items-center gap-1">
+                                <span id="current-location">Hồ Chí Minh</span>
+                                <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Thanh Tìm Kiếm (Mở rộng tối đa trên Mobile nhờ bỏ nút Admin) -->
+                <div class="flex-1 max-w-xl relative min-w-0">
+                    <div class="relative flex items-center w-full">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 text-gray-400 text-xs sm:text-sm"></i>
+                        <input 
+                            type="text" 
+                            id="search-input"
+                            oninput="handleSearch(this.value)"
+                            placeholder="Bạn cần tìm iPhone gì?" 
+                            class="w-full bg-white text-gray-800 text-xs sm:text-sm rounded-lg pl-8 sm:pl-10 pr-7 py-2 sm:py-2.5 focus:outline-none focus:ring-2 focus:ring-yellow-300 shadow-inner"
+                        >
+                        <button id="clear-search" onclick="clearSearch()" class="hidden absolute right-2 text-gray-400 hover:text-gray-600 p-1">
+                            <i class="fa-solid fa-circle-xmark"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Các nút tiện ích bên phải (Gọn gàng, không còn nút Admin) -->
+                <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0 text-white">
+                    <!-- Hotline (PC) -->
+                    <a id="ui-header-hotline-link" href="tel:18002097" class="hidden xl:flex items-center gap-2 hover:bg-white/15 px-2.5 py-1.5 rounded-lg transition">
+                        <i class="fa-solid fa-phone-volume text-lg"></i>
+                        <div class="text-xs leading-tight">
+                            <div class="opacity-90">Gọi mua hàng</div>
+                            <div id="ui-header-hotline" class="font-bold">1800.2097</div>
+                        </div>
+                    </a>
+
+                    <!-- Tra cứu đơn (Mobile) -->
+                    <button onclick="openOrderLookupModal()" class="flex sm:hidden flex-col items-center justify-center bg-white/15 active:bg-white/25 px-2 py-1.5 rounded-lg text-[10px] leading-tight shrink-0">
+                        <i class="fa-solid fa-receipt text-sm mb-0.5"></i>
+                        <span>Đơn hàng</span>
+                    </button>
+
+                    <!-- Thu cũ đổi mới (Tablet & PC) -->
+                    <button onclick="openTradeInModal()" class="hidden md:flex items-center gap-2 hover:bg-white/15 px-2.5 py-1.5 rounded-lg transition text-left cursor-pointer">
+                        <i class="fa-solid fa-arrows-rotate text-lg"></i>
+                        <div class="text-xs leading-tight">
+                            <div class="opacity-90">Thu cũ</div>
+                            <div class="font-bold">Đổi mới</div>
+                        </div>
+                    </button>
+
+                    <!-- Giỏ hàng -->
+                    <button onclick="toggleCartDrawer()" class="relative flex items-center gap-2 bg-white/15 hover:bg-white/25 px-2.5 sm:px-3.5 py-2 rounded-lg transition cursor-pointer shrink-0">
+                        <div class="relative">
+                            <i class="fa-solid fa-bag-shopping text-lg sm:text-xl"></i>
+                            <span id="cart-badge" class="absolute -top-2 -right-2 bg-yellow-400 text-cps-red text-[10px] sm:text-[11px] font-extrabold w-4 h-4 rounded-full flex items-center justify-center shadow">0</span>
+                        </div>
+                        <span class="hidden sm:inline text-xs font-semibold leading-tight text-left">Giỏ<br>hàng</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dropdown Menu Danh mục -->
+            <div id="category-dropdown" class="hidden bg-white text-gray-800 shadow-xl border-t border-gray-100 absolute w-full left-0 z-50">
+                <div class="max-w-7xl mx-auto p-4 grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
+                    <div>
+                        <h4 class="font-bold text-cps-red mb-2">iPhone 16 Series (Mới)</h4>
+                        <ul class="space-y-1.5 text-gray-600">
+                            <li><a href="#" onclick="filterBySeries('iPhone 16'); toggleCategoryMenu()" class="hover:text-cps-red">iPhone 16 Pro Max</a></li>
+                            <li><a href="#" onclick="filterBySeries('iPhone 16'); toggleCategoryMenu()" class="hover:text-cps-red">iPhone 16 Pro</a></li>
+                            <li><a href="#" onclick="filterBySeries('iPhone 16'); toggleCategoryMenu()" class="hover:text-cps-red">iPhone 16 Plus</a></li>
+                            <li><a href="#" onclick="filterBySeries('iPhone 16'); toggleCategoryMenu()" class="hover:text-cps-red">iPhone 16</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-cps-red mb-2">iPhone 15 Series</h4>
+                        <ul class="space-y-1.5 text-gray-600">
+                            <li><a href="#" onclick="filterBySeries('iPhone 15'); toggleCategoryMenu()" class="hover:text-cps-red">iPhone 15 Pro Max</a></li>
+                            <li><a href="#" onclick="filterBySeries('iPhone 15'); toggleCategoryMenu()" class="hover:text-cps-red">iPhone 15 Pro</a></li>
+                            <li><a href="#" onclick="filterBySeries('iPhone 15'); toggleCategoryMenu()" class="hover:text-cps-red">iPhone 15 Plus</a></li>
+                            <li><a href="#" onclick="filterBySeries('iPhone 15'); toggleCategoryMenu()" class="hover:text-cps-red">iPhone 15</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-cps-red mb-2">iPhone 14 & 13 Series</h4>
+                        <ul class="space-y-1.5 text-gray-600">
+                            <li><a href="#" onclick="filterBySeries('iPhone 14'); toggleCategoryMenu()" class="hover:text-cps-red">iPhone 14 Pro Max</a></li>
+                            <li><a href="#" onclick="filterBySeries('iPhone 14'); toggleCategoryMenu()" class="hover:text-cps-red">iPhone 14</a></li>
+                            <li><a href="#" onclick="filterBySeries('iPhone 13'); toggleCategoryMenu()" class="hover:text-cps-red">iPhone 13</a></li>
+                        </ul>
+                    </div>
+                    <div class="bg-cps-lightred p-3 rounded-xl flex flex-col justify-between">
+                        <div>
+                            <span class="bg-cps-red text-white text-[10px] font-bold px-2 py-0.5 rounded">ƯU ĐÃI ĐỘC QUYỀN</span>
+                            <h4 class="font-bold text-gray-900 mt-1">Trợ giá lên đời tới 4 triệu</h4>
+                            <p class="text-xs text-gray-600 mt-1">Áp dụng khi thu cũ đổi mới tại hệ thống.</p>
+                        </div>
+                        <button onclick="openTradeInModal(); toggleCategoryMenu()" class="mt-3 bg-cps-red text-white text-xs font-bold py-2 px-3 rounded-lg hover:bg-cps-darkred transition">Định giá ngay</button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Breadcrumb -->
+        <div class="bg-white shadow-sm">
+            <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2 flex items-center justify-between text-xs text-gray-500">
+                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar whitespace-nowrap">
+                    <a href="#" onclick="resetFilters()" class="hover:text-cps-red flex items-center gap-1"><i class="fa-solid fa-house text-cps-red"></i> Trang chủ</a>
+                    <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                    <a href="#" onclick="resetFilters()" class="hover:text-cps-red">Điện thoại</a>
+                    <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                    <span class="text-gray-800 font-semibold">Apple (iPhone chính hãng VN/A)</span>
+                </div>
+                <span id="connection-status-badge" class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
+                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Chế độ Demo cục bộ
+                </span>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <main class="max-w-7xl mx-auto px-2.5 sm:px-4 py-3 sm:py-4 space-y-4 sm:space-y-6">
+
+            <!-- Khu vực Banner Chính & Banner Phụ (Tự co giãn Mobile / Tablet / PC) -->
+            <section class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+                <!-- Slider Banner Lớn (8 cột trên PC, full trên Mobile) -->
+                <div class="lg:col-span-8 bg-white rounded-xl overflow-hidden shadow-sm relative group">
+                    <div id="banner-slider" class="relative h-48 sm:h-72 md:h-80 w-full overflow-hidden">
+                        <!-- Render bằng JS -->
+                    </div>
+                    <div id="banner-tabs" class="grid grid-cols-3 bg-white border-t border-gray-100 text-center text-[10px] sm:text-xs font-medium">
+                        <!-- Render bằng JS -->
+                    </div>
+                </div>
+
+                <!-- 2 Banner Nhỏ Bên Phải (2 cột ngang trên Mobile/Tablet, xếp dọc 4 cột trên PC) -->
+                <div id="sub-banners-container" class="lg:col-span-4 grid grid-cols-2 lg:grid-cols-1 gap-2.5 sm:gap-3">
+                    <!-- Render bằng JS -->
+                </div>
+            </section>
+
+            <!-- Thanh Chọn Dòng iPhone -->
+            <section class="bg-white p-3 sm:p-4 rounded-xl shadow-sm">
+                <div class="flex items-center justify-between mb-2.5 sm:mb-3">
+                    <h1 class="text-sm sm:text-lg font-extrabold text-gray-900 uppercase flex items-center gap-2">
+                        <i class="fa-brands fa-apple text-lg sm:text-xl"></i> Chọn theo dòng iPhone
+                    </h1>
+                    <span class="text-xs text-gray-500 hidden sm:inline">Chính hãng Apple Việt Nam (VN/A)</span>
+                </div>
+                
+                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="series-filters">
+                    <button onclick="filterBySeries('ALL')" data-series="ALL" class="series-btn active shrink-0 px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold border border-cps-red bg-cps-lightred text-cps-red transition cursor-pointer">
+                        Tất cả iPhone
+                    </button>
+                    <button onclick="filterBySeries('iPhone 16')" data-series="iPhone 16" class="series-btn shrink-0 px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-gray-200 bg-gray-50 text-gray-700 hover:border-cps-red hover:text-cps-red transition cursor-pointer">
+                        iPhone 16 Series <span class="ml-1 bg-cps-red text-white text-[9px] px-1.5 py-0.5 rounded">MỚI</span>
+                    </button>
+                    <button onclick="filterBySeries('iPhone 15')" data-series="iPhone 15" class="series-btn shrink-0 px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-gray-200 bg-gray-50 text-gray-700 hover:border-cps-red hover:text-cps-red transition cursor-pointer">
+                        iPhone 15 Series
+                    </button>
+                    <button onclick="filterBySeries('iPhone 14')" data-series="iPhone 14" class="series-btn shrink-0 px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-gray-200 bg-gray-50 text-gray-700 hover:border-cps-red hover:text-cps-red transition cursor-pointer">
+                        iPhone 14 Series
+                    </button>
+                    <button onclick="filterBySeries('iPhone 13')" data-series="iPhone 13" class="series-btn shrink-0 px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-gray-200 bg-gray-50 text-gray-700 hover:border-cps-red hover:text-cps-red transition cursor-pointer">
+                        iPhone 13 Series
+                    </button>
+                </div>
+            </section>
+
+            <!-- Khu Vực Hotsale Cuối Tuần -->
+            <section class="bg-gradient-to-b from-[#d70018] to-[#ff424e] rounded-2xl p-2.5 sm:p-5 shadow-md">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 mb-3 sm:mb-4 text-white">
+                    <div class="flex items-center gap-2.5">
+                        <div class="bg-yellow-400 text-cps-red p-1.5 sm:p-2 rounded-xl shadow animate-pulse">
+                            <i class="fa-solid fa-bolt text-lg sm:text-xl"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-base sm:text-2xl font-black tracking-tight uppercase italic">HOTSALE CUỐI TUẦN</h2>
+                            <p class="text-[11px] sm:text-xs text-white/90">Giá sốc mỗi ngày - Số lượng có hạn</p>
+                        </div>
+                    </div>
+
+                    <!-- Đồng hồ đếm ngược -->
+                    <div class="flex items-center gap-2 bg-black/25 px-3 py-1.5 rounded-xl self-start sm:self-auto">
+                        <span class="text-[11px] sm:text-xs font-medium">Kết thúc sau:</span>
+                        <div class="flex items-center gap-1 font-mono font-bold text-xs sm:text-sm">
+                            <span id="cd-hours" class="bg-white text-cps-red px-1.5 py-0.5 rounded">05</span>
+                            <span>:</span>
+                            <span id="cd-mins" class="bg-white text-cps-red px-1.5 py-0.5 rounded">42</span>
+                            <span>:</span>
+                            <span id="cd-secs" class="bg-white text-cps-red px-1.5 py-0.5 rounded">19</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="hotsale-grid" class="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-3.5">
+                    <!-- Render bằng JS -->
+                </div>
+            </section>
+
+            <!-- Thanh Lọc Chi Tiết & Sắp Xếp -->
+            <section class="space-y-3">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-2.5 bg-white p-2.5 sm:p-3 rounded-xl shadow-sm">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-xs font-bold text-gray-700 mr-0.5"><i class="fa-solid fa-filter text-cps-red"></i> Lọc:</span>
+                        
+                        <select id="filter-storage" onchange="applyFilters()" class="text-xs bg-gray-100 hover:bg-gray-200 text-gray-800 font-medium px-2.5 sm:px-3 py-2 rounded-lg border border-gray-200 focus:outline-none focus:border-cps-red cursor-pointer">
+                            <option value="ALL">Dung lượng: Tất cả</option>
+                            <option value="128GB">128GB</option>
+                            <option value="256GB">256GB</option>
+                            <option value="512GB">512GB</option>
+                            <option value="1TB">1TB</option>
+                        </select>
+
+                        <select id="filter-price" onchange="applyFilters()" class="text-xs bg-gray-100 hover:bg-gray-200 text-gray-800 font-medium px-2.5 sm:px-3 py-2 rounded-lg border border-gray-200 focus:outline-none focus:border-cps-red cursor-pointer">
+                            <option value="ALL">Mức giá: Tất cả</option>
+                            <option value="under15">Dưới 15 triệu</option>
+                            <option value="15to25">Từ 15 - 25 triệu</option>
+                            <option value="over25">Trên 25 triệu</option>
+                        </select>
+
+                        <button onclick="resetFilters()" id="reset-filter-btn" class="hidden text-xs text-cps-red hover:underline font-semibold px-2 py-1">
+                            <i class="fa-solid fa-xmark"></i> Xóa lọc
+                        </button>
+                    </div>
+
+                    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1 md:pt-0 border-t md:border-t-0 border-gray-100">
+                        <span class="text-xs font-bold text-gray-700 shrink-0">Sắp xếp:</span>
+                        <button onclick="setSort('popular')" data-sort="popular" class="sort-btn active shrink-0 text-xs px-3 py-1.5 rounded-lg border border-cps-red bg-cps-lightred text-cps-red font-semibold cursor-pointer transition">
+                            <i class="fa-solid fa-fire"></i> Nổi bật
+                        </button>
+                        <button onclick="setSort('price-asc')" data-sort="price-asc" class="sort-btn shrink-0 text-xs px-3 py-1.5 rounded-lg border border-gray-200 bg-gray-50 text-gray-700 hover:border-cps-red font-medium cursor-pointer transition">
+                            <i class="fa-solid fa-arrow-up-short-wide"></i> Giá Thấp - Cao
+                        </button>
+                        <button onclick="setSort('price-desc')" data-sort="price-desc" class="sort-btn shrink-0 text-xs px-3 py-1.5 rounded-lg border border-gray-200 bg-gray-50 text-gray-700 hover:border-cps-red font-medium cursor-pointer transition">
+                            <i class="fa-solid fa-arrow-down-wide-short"></i> Giá Cao - Thấp
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between px-1">
+                    <p class="text-xs sm:text-sm text-gray-600">Hiển thị <strong id="product-count" class="text-gray-900">0</strong> sản phẩm iPhone chính hãng</p>
+                </div>
+
+                <!-- Lưới Sản Phẩm Tự Biến Thiên: 2 cột (Mobile) -> 3 cột (Tablet) -> 4 cột (Laptop) -> 5 cột (PC Màn rộng) -->
+                <div id="product-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2 sm:gap-3.5">
+                    <!-- Render bằng JS -->
+                </div>
+
+                <div id="empty-state" class="hidden bg-white rounded-xl p-8 sm:p-10 text-center shadow-sm">
+                    <i class="fa-solid fa-box-open text-4xl sm:text-5xl text-gray-300 mb-3"></i>
+                    <h3 class="text-sm sm:text-base font-bold text-gray-800">Không tìm thấy sản phẩm phù hợp</h3>
+                    <p class="text-xs text-gray-500 mt-1">Vui lòng thử lại với từ khóa hoặc bộ lọc khác.</p>
+                    <button onclick="resetFilters()" class="mt-4 bg-cps-red text-white text-xs font-bold px-4 py-2 rounded-lg hover:bg-cps-darkred transition">
+                        Xem tất cả iPhone
+                    </button>
+                </div>
+            </section>
+
+            <!-- Khu Vực Tin Tức & Bài Viết Công Nghệ -->
+            <section class="bg-white rounded-xl p-3.5 sm:p-6 shadow-sm space-y-3 sm:space-y-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-sm sm:text-lg font-extrabold text-gray-900 uppercase flex items-center gap-2">
+                        <i class="fa-solid fa-newspaper text-cps-red"></i> Tin công nghệ & Ưu đãi mới
+                    </h2>
+                </div>
+                <div id="articles-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                    <!-- Render bằng JS -->
+                </div>
+            </section>
+
+            <!-- Bài viết giới thiệu / Cam kết dịch vụ -->
+            <section class="bg-white rounded-xl p-3.5 sm:p-6 shadow-sm space-y-3 sm:space-y-4">
+                <h2 id="ui-seo-title" class="text-sm sm:text-lg font-extrabold text-gray-900">Tại sao nên mua iPhone chính hãng VN/A tại CellphoneS?</h2>
+                <p id="ui-seo-desc" class="text-xs sm:text-sm text-gray-600 leading-relaxed">Hệ thống bán lẻ ủy quyền chính hãng Apple tại Việt Nam. Cam kết 100% máy mới nguyên seal, bảo hành 12 tháng toàn quốc, hỗ trợ trả góp 0% và thu cũ đổi mới trợ giá lên đến 4 triệu đồng.</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 text-xs text-gray-600">
+                    <div class="p-3 sm:p-3.5 rounded-xl bg-gray-50 border border-gray-100 flex items-start gap-3">
+                        <i class="fa-solid fa-award text-xl sm:text-2xl text-cps-red mt-0.5"></i>
+                        <div>
+                            <h4 class="font-bold text-gray-900 text-xs sm:text-sm mb-1">Đại lý ủy quyền Apple</h4>
+                            <p>Cam kết 100% sản phẩm nguyên seal, mã VN/A chính hãng từ Apple Việt Nam, bảo hành 12 tháng toàn quốc.</p>
+                        </div>
+                    </div>
+                    <div class="p-3 sm:p-3.5 rounded-xl bg-gray-50 border border-gray-100 flex items-start gap-3">
+                        <i class="fa-solid fa-percent text-xl sm:text-2xl text-cps-red mt-0.5"></i>
+                        <div>
+                            <h4 class="font-bold text-gray-900 text-xs sm:text-sm mb-1">Trả góp 0% 3 KHÔNG</h4>
+                            <p>Không lãi suất, không phí chuyển đổi, không cần trả trước qua thẻ tín dụng hoặc công ty tài chính.</p>
+                        </div>
+                    </div>
+                    <div class="p-3 sm:p-3.5 rounded-xl bg-gray-50 border border-gray-100 flex items-start gap-3">
+                        <i class="fa-solid fa-arrows-rotate text-xl sm:text-2xl text-cps-red mt-0.5"></i>
+                        <div>
+                            <h4 class="font-bold text-gray-900 text-xs sm:text-sm mb-1">Thu cũ đổi mới giá cao</h4>
+                            <p>Định giá máy cũ nhanh chóng trong 5 phút, trợ giá lên đời thêm đến 4.000.000đ cho thành viên Smember.</p>
+                        </div>
+                    </div>
+                    <div class="p-3 sm:p-3.5 rounded-xl bg-gray-50 border border-gray-100 flex items-start gap-3">
+                        <i class="fa-solid fa-truck-fast text-xl sm:text-2xl text-cps-red mt-0.5"></i>
+                        <div>
+                            <h4 class="font-bold text-gray-900 text-xs sm:text-sm mb-1">Giao hàng siêu tốc 2H</h4>
+                            <p>Miễn phí giao hàng tận nơi nhanh chóng, hỗ trợ chuyển dữ liệu từ máy cũ sang máy mới tận tình.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer (Giữ nguyên đường dẫn Đăng nhập trang Quản trị ở đây) -->
+        <footer class="bg-white border-t border-gray-200 mt-8 sm:mt-10 text-xs text-gray-600">
+            <div class="max-w-7xl mx-auto px-4 py-6 sm:py-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div>
+                    <h4 class="font-bold text-gray-900 text-sm mb-3">Tổng đài hỗ trợ miễn phí</h4>
+                    <ul id="ui-footer-hotlines" class="space-y-2">
+                        <li>Gọi mua hàng: <strong id="ui-footer-hotline" class="text-gray-900">1800.2097</strong> (7h30 - 22h00)</li>
+                        <li>Gọi khiếu nại: <strong id="ui-footer-complaint" class="text-gray-900">1800.2063</strong> (8h00 - 21h30)</li>
+                        <li>Gọi bảo hành: <strong id="ui-footer-warranty" class="text-gray-900">1800.2064</strong> (8h00 - 21h00)</li>
+                    </ul>
+                    <h4 class="font-bold text-gray-900 text-sm mt-4 mb-2">Phương thức thanh toán</h4>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="px-2 py-1 border rounded font-bold text-blue-800 bg-blue-50">VietQR</span>
+                        <span class="px-2 py-1 border rounded font-bold text-red-600 bg-red-50">COD</span>
+                        <span class="px-2 py-1 border rounded font-bold text-pink-600 bg-pink-50">MoMo</span>
+                        <span class="px-2 py-1 border rounded font-bold text-sky-600 bg-sky-50">VNPAY</span>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="font-bold text-gray-900 text-sm mb-3">Thông tin và chính sách</h4>
+                    <ul id="ui-footer-policies" class="space-y-2">
+                        <!-- Render động từ Admin -->
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-bold text-gray-900 text-sm mb-3">Dịch vụ và quản trị</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" onclick="openOrderLookupModal(); return false;" class="hover:text-cps-red">Tra cứu trạng thái đơn hàng</a></li>
+                        <li><a href="#" onclick="openTradeInModal(); return false;" class="hover:text-cps-red">Định giá thu cũ đổi mới</a></li>
+                        <li><a href="#" onclick="openAdminGate(); return false;" class="text-cps-red font-bold hover:underline inline-flex items-center gap-1.5 py-0.5"><i class="fa-solid fa-lock"></i>Đăng nhập trang Quản trị (Admin)</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-bold text-gray-900 text-sm mb-3">Kết nối với chúng tôi</h4>
+                    <div class="flex items-center gap-3 text-xl">
+                        <a id="ui-social-youtube" href="#" target="_blank" rel="noopener noreferrer" class="w-9 h-9 rounded-lg bg-red-600 text-white flex items-center justify-center hover:opacity-90"><i class="fa-brands fa-youtube"></i></a>
+                        <a id="ui-social-facebook" href="#" target="_blank" rel="noopener noreferrer" class="w-9 h-9 rounded-lg bg-blue-600 text-white flex items-center justify-center hover:opacity-90"><i class="fa-brands fa-facebook-f"></i></a>
+                        <a id="ui-social-tiktok" href="#" target="_blank" rel="noopener noreferrer" class="w-9 h-9 rounded-lg bg-black text-white flex items-center justify-center hover:opacity-90"><i class="fa-brands fa-tiktok"></i></a>
+                    </div>
+                    <div class="mt-4 p-3 bg-gray-50 rounded-xl border border-gray-200">
+                        <div class="font-bold text-gray-800">Địa chỉ cửa hàng chính</div>
+                        <p id="ui-footer-address" class="text-[11px] text-gray-500 mt-1">350-352 Võ Văn Kiệt, Phường Cô Giang, Quận 1, TP. Hồ Chí Minh</p>
+                    </div>
+                </div>
+            </div>
+            <div id="ui-footer-copyright" class="bg-gray-100 py-4 px-4 text-center text-[11px] text-gray-500">
+                © 2026 Hệ thống bán lẻ iPhone chính hãng VN/A. Vận hành trên nền tảng GitHub Pages & Supabase Cloud.
+            </div>
+        </footer>
+    </div>
+
+    <!-- ==================== GIAO DIỆN QUẢN TRỊ VIÊN (ADMIN DASHBOARD) ==================== -->
+    <div id="admin-view" class="hidden min-h-screen bg-slate-100 flex flex-col">
+        <!-- Thanh Header Admin -->
+        <header class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between sticky top-0 z-40 shadow-md">
+            <div class="flex items-center gap-3">
+                <div class="bg-cps-red text-white font-black px-2.5 py-1 rounded-lg text-sm">CMS</div>
+                <div>
+                    <h1 class="font-bold text-sm sm:text-base leading-tight">Hệ Thống Quản Trị Website</h1>
+                    <p id="admin-mode-label" class="text-[11px] text-emerald-400">Đang hoạt động</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="switchToStorefront()" class="bg-white/10 hover:bg-white/20 text-white text-xs font-semibold px-3 py-2 rounded-lg transition cursor-pointer flex items-center gap-1.5">
+                    <i class="fa-solid fa-eye"></i> <span class="hidden sm:inline">Xem trang bán hàng</span>
+                </button>
+                <button onclick="logoutAdmin()" class="bg-red-600 hover:bg-red-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition cursor-pointer flex items-center gap-1.5">
+                    <i class="fa-solid fa-right-from-bracket"></i> <span class="hidden sm:inline">Đăng xuất</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Thanh Điều Hướng Tab Admin -->
+        <div class="bg-white border-b border-gray-200 px-4 overflow-x-auto no-scrollbar">
+            <div class="max-w-7xl mx-auto flex items-center gap-2 py-2 text-xs sm:text-sm font-semibold">
+                <button onclick="switchAdminTab('orders')" id="tab-btn-orders" class="admin-tab-btn px-4 py-2 rounded-lg bg-cps-red text-white cursor-pointer shrink-0">
+                    <i class="fa-solid fa-bag-shopping mr-1.5"></i>Đơn hàng (<span id="admin-order-count">0</span>)
+                </button>
+                <button onclick="switchAdminTab('products')" id="tab-btn-products" class="admin-tab-btn px-4 py-2 rounded-lg text-gray-600 hover:bg-gray-100 cursor-pointer shrink-0">
+                    <i class="fa-solid fa-mobile-screen mr-1.5"></i>Sản phẩm (<span id="admin-product-count">0</span>)
+                </button>
+                <button onclick="switchAdminTab('banners')" id="tab-btn-banners" class="admin-tab-btn px-4 py-2 rounded-lg text-gray-600 hover:bg-gray-100 cursor-pointer shrink-0">
+                    <i class="fa-solid fa-images mr-1.5"></i>Banner & Slider
+                </button>
+                <button onclick="switchAdminTab('articles')" id="tab-btn-articles" class="admin-tab-btn px-4 py-2 rounded-lg text-gray-600 hover:bg-gray-100 cursor-pointer shrink-0">
+                    <i class="fa-solid fa-newspaper mr-1.5"></i>Bài viết / Tin tức
+                </button>
+                <button onclick="switchAdminTab('settings')" id="tab-btn-settings" class="admin-tab-btn px-4 py-2 rounded-lg text-gray-600 hover:bg-gray-100 cursor-pointer shrink-0">
+                    <i class="fa-solid fa-sliders mr-1.5"></i>Logo, Cài đặt & Cloud
+                </button>
+            </div>
+        </div>
+
+        <!-- Nội Dung Các Tab Admin -->
+        <main class="max-w-7xl w-full mx-auto p-3 sm:p-4 flex-1 space-y-6">
+            
+            <!-- TAB 1: QUẢN LÝ ĐƠN HÀNG THẬT -->
+            <div id="admin-tab-orders" class="admin-tab-content space-y-4">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div class="bg-white p-3.5 sm:p-4 rounded-xl shadow-xs border border-gray-100">
+                        <div class="text-xs text-gray-500">Tổng đơn hàng</div>
+                        <div id="stat-total-orders" class="text-xl sm:text-2xl font-black text-gray-900 mt-1">0</div>
+                    </div>
+                    <div class="bg-white p-3.5 sm:p-4 rounded-xl shadow-xs border border-gray-100">
+                        <div class="text-xs text-gray-500">Chờ xác nhận</div>
+                        <div id="stat-pending-orders" class="text-xl sm:text-2xl font-black text-amber-600 mt-1">0</div>
+                    </div>
+                    <div class="bg-white p-3.5 sm:p-4 rounded-xl shadow-xs border border-gray-100">
+                        <div class="text-xs text-gray-500">Hoàn thành</div>
+                        <div id="stat-completed-orders" class="text-xl sm:text-2xl font-black text-emerald-600 mt-1">0</div>
+                    </div>
+                    <div class="bg-white p-3.5 sm:p-4 rounded-xl shadow-xs border border-gray-100">
+                        <div class="text-xs text-gray-500">Doanh thu dự kiến</div>
+                        <div id="stat-revenue" class="text-base sm:text-xl font-black text-cps-red mt-1">0₫</div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-xs border border-gray-100 overflow-hidden">
+                    <div class="p-4 border-b border-gray-100 flex items-center justify-between">
+                        <h2 class="font-bold text-gray-900 text-sm sm:text-base">Danh sách đơn hàng từ khách</h2>
+                        <button onclick="loadAllData()" class="text-xs bg-gray-100 hover:bg-gray-200 px-3 py-1.5 rounded-lg font-semibold cursor-pointer">
+                            <i class="fa-solid fa-rotate-right mr-1"></i> Làm mới
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs min-w-[650px]">
+                            <thead class="bg-gray-50 text-gray-600 font-bold border-b">
+                                <tr>
+                                    <th class="p-3">Mã đơn / Ngày</th>
+                                    <th class="p-3">Khách hàng</th>
+                                    <th class="p-3">Sản phẩm đặt mua</th>
+                                    <th class="p-3">Tổng tiền / Thanh toán</th>
+                                    <th class="p-3">Trạng thái</th>
+                                    <th class="p-3 text-right">Hành động</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-orders-tbody" class="divide-y divide-gray-100">
+                                <!-- Render bằng JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: QUẢN LÝ SẢN PHẨM -->
+            <div id="admin-tab-products" class="admin-tab-content hidden space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-xl shadow-xs">
+                    <div>
+                        <h2 class="font-bold text-gray-900 text-sm sm:text-base">Quản lý danh mục iPhone</h2>
+                        <p class="text-xs text-gray-500">Thêm mới, chỉnh sửa giá bán, hình ảnh thật và bật/tắt Hotsale.</p>
+                    </div>
+                    <button onclick="openAdminProductForm()" class="bg-cps-red hover:bg-cps-darkred text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow cursor-pointer flex items-center justify-center gap-1.5 shrink-0">
+                        <i class="fa-solid fa-plus"></i> Thêm iPhone mới
+                    </button>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-xs overflow-x-auto">
+                    <table class="w-full text-left text-xs min-w-[600px]">
+                        <thead class="bg-gray-50 text-gray-600 font-bold border-b">
+                            <tr>
+                                <th class="p-3">Hình ảnh</th>
+                                <th class="p-3">Tên sản phẩm</th>
+                                <th class="p-3">Dòng / Dung lượng</th>
+                                <th class="p-3">Giá bán / Giá gốc</th>
+                                <th class="p-3">Hotsale</th>
+                                <th class="p-3 text-right">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-products-tbody" class="divide-y divide-gray-100">
+                            <!-- Render bằng JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TAB 3: QUẢN LÝ BANNER & SLIDER -->
+            <div id="admin-tab-banners" class="admin-tab-content hidden space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-xl shadow-xs">
+                    <div>
+                        <h2 class="font-bold text-gray-900 text-sm sm:text-base">Quản lý Banner Quảng Cáo</h2>
+                        <p class="text-xs text-gray-500">Tùy chỉnh hình ảnh, tiêu đề và nút bấm trên Slider chính & 2 Banner phụ.</p>
+                    </div>
+                    <button onclick="openAdminBannerForm()" class="bg-cps-red hover:bg-cps-darkred text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow cursor-pointer flex items-center justify-center gap-1.5 shrink-0">
+                        <i class="fa-solid fa-plus"></i> Thêm Banner mới
+                    </button>
+                </div>
+
+                <div id="admin-banners-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Render bằng JS -->
+                </div>
+            </div>
+
+            <!-- TAB 4: QUẢN LÝ BÀI VIẾT & TIN TỨC -->
+            <div id="admin-tab-articles" class="admin-tab-content hidden space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-xl shadow-xs">
+                    <div>
+                        <h2 class="font-bold text-gray-900 text-sm sm:text-base">Quản lý Bài viết & Tin tức</h2>
+                        <p class="text-xs text-gray-500">Đăng bài đánh giá iPhone, tin khuyến mãi hiển thị trên trang chủ.</p>
+                    </div>
+                    <button onclick="openAdminArticleForm()" class="bg-cps-red hover:bg-cps-darkred text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow cursor-pointer flex items-center justify-center gap-1.5 shrink-0">
+                        <i class="fa-solid fa-pen-to-square"></i> Viết bài mới
+                    </button>
+                </div>
+
+                <div id="admin-articles-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Render bằng JS -->
+                </div>
+            </div>
+
+            <!-- TAB 5: CÀI ĐẶT LOGO, FOOTER & SUPABASE CLOUD -->
+            <div id="admin-tab-settings" class="admin-tab-content hidden space-y-6">
+                <form onsubmit="saveSiteSettings(event)" class="bg-white p-4 sm:p-5 rounded-xl shadow-xs space-y-4 text-xs sm:text-sm">
+                    <h2 class="font-bold text-gray-900 text-base border-b pb-2">Cài đặt Thương hiệu, Logo & Liên hệ</h2>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block font-bold text-gray-700 mb-1">Tên thương hiệu (Nếu không dùng ảnh Logo)</label>
+                            <input type="text" id="set-brand-name" class="w-full border rounded-lg px-3 py-2" placeholder="cellphoneS">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-gray-700 mb-1">URL Ảnh Logo (Để trống sẽ dùng chữ mặc định)</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="set-logo-url" class="flex-1 border rounded-lg px-3 py-2" placeholder="https://...">
+                                <label class="bg-gray-100 hover:bg-gray-200 px-3 py-2 rounded-lg cursor-pointer font-semibold text-xs flex items-center gap-1 shrink-0">
+                                    <i class="fa-solid fa-upload"></i> Tải ảnh
+                                    <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(this, 'set-logo-url')">
+                                </label>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block font-bold text-gray-700 mb-1">Số Hotline Header</label>
+                            <input type="text" id="set-hotline" class="w-full border rounded-lg px-3 py-2">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-gray-700 mb-1">Thông báo thanh trên cùng (Top Bar)</label>
+                            <input type="text" id="set-topbar" class="w-full border rounded-lg px-3 py-2">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block font-bold text-gray-700 mb-1">Địa chỉ cửa hàng (Footer)</label>
+                            <input type="text" id="set-address" class="w-full border rounded-lg px-3 py-2">
+                        </div>
+                    </div>
+
+                    <h3 class="font-bold text-gray-900 pt-2 border-t">Tổng đài hỗ trợ & Mạng xã hội (Footer)</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block font-bold text-gray-700 mb-1">Gọi mua hàng (Số & Giờ)</label>
+                            <input type="text" id="set-hotline-buy" class="w-full border rounded-lg px-3 py-2" placeholder="1800.2097 (7h30 - 22h00)">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-gray-700 mb-1">Gọi khiếu nại (Số & Giờ)</label>
+                            <input type="text" id="set-hotline-complaint" class="w-full border rounded-lg px-3 py-2" placeholder="1800.2063 (8h00 - 21h30)">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-gray-700 mb-1">Gọi bảo hành (Số & Giờ)</label>
+                            <input type="text" id="set-hotline-warranty" class="w-full border rounded-lg px-3 py-2" placeholder="1800.2064 (8h00 - 21h00)">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-gray-700 mb-1"><i class="fa-brands fa-youtube text-red-600 mr-1"></i>Link kênh YouTube</label>
+                            <input type="url" id="set-social-youtube" class="w-full border rounded-lg px-3 py-2" placeholder="https://youtube.com/@...">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-gray-700 mb-1"><i class="fa-brands fa-facebook text-blue-600 mr-1"></i>Link Fanpage Facebook</label>
+                            <input type="url" id="set-social-facebook" class="w-full border rounded-lg px-3 py-2" placeholder="https://facebook.com/...">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-gray-700 mb-1"><i class="fa-brands fa-tiktok mr-1"></i>Link kênh TikTok</label>
+                            <input type="url" id="set-social-tiktok" class="w-full border rounded-lg px-3 py-2" placeholder="https://tiktok.com/@...">
+                        </div>
+                        <div class="sm:col-span-3">
+                            <label class="block font-bold text-gray-700 mb-1">Dòng bản quyền dưới cùng (Copyright)</label>
+                            <input type="text" id="set-copyright" class="w-full border rounded-lg px-3 py-2">
+                        </div>
+                    </div>
+
+                    <div class="pt-2 border-t space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-bold text-gray-900">Thông tin và chính sách (Chân trang)</h3>
+                            <button type="button" onclick="addPolicyRow()" class="bg-blue-50 text-blue-600 hover:bg-blue-100 px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">
+                                <i class="fa-solid fa-plus mr-1"></i>Thêm mục chính sách
+                            </button>
+                        </div>
+                        <p class="text-[11px] text-gray-500">Nếu nhập <strong>Link ngoài</strong> (bắt đầu bằng https://), khách bấm sẽ mở link đó. Nếu để trống link và nhập <strong>Nội dung chi tiết</strong>, khách bấm sẽ mở cửa sổ đọc chính sách ngay trên web.</p>
+                        <div id="admin-policies-list" class="space-y-2.5">
+                            <!-- Render các dòng chính sách bằng JS -->
+                        </div>
+                    </div>
+
+                    <h3 class="font-bold text-gray-900 pt-2 border-t">Cấu hình tài khoản nhận tiền VietQR (Tự tạo mã QR khi khách đặt hàng)</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block font-bold text-gray-700 mb-1">Mã Ngân Hàng (VD: MB, VCB, TCB, ACB)</label>
+                            <input type="text" id="set-bank-id" class="w-full border rounded-lg px-3 py-2" placeholder="MB">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-gray-700 mb-1">Số tài khoản</label>
+                            <input type="text" id="set-bank-acc" class="w-full border rounded-lg px-3 py-2" placeholder="0901234567">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-gray-700 mb-1">Tên chủ tài khoản (Không dấu)</label>
+                            <input type="text" id="set-bank-owner" class="w-full border rounded-lg px-3 py-2" placeholder="NGUYEN VAN A">
+                        </div>
+                    </div>
+
+                    <h3 class="font-bold text-gray-900 pt-2 border-t">Nội dung giới thiệu cuối trang (SEO)</h3>
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block font-bold text-gray-700 mb-1">Tiêu đề bài giới thiệu</label>
+                            <input type="text" id="set-seo-title" class="w-full border rounded-lg px-3 py-2">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-gray-700 mb-1">Nội dung mô tả</label>
+                            <textarea id="set-seo-desc" rows="3" class="w-full border rounded-lg px-3 py-2"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="pt-2">
+                        <button type="submit" class="bg-cps-red hover:bg-cps-darkred text-white font-bold px-6 py-2.5 rounded-xl shadow cursor-pointer">
+                            <i class="fa-solid fa-floppy-disk mr-1"></i> Lưu toàn bộ cài đặt
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Kết nối Supabase Cloud Miễn phí -->
+                <div class="bg-slate-900 text-white p-4 sm:p-5 rounded-xl shadow-xs space-y-4 text-xs sm:text-sm">
+                    <div class="flex items-start justify-between gap-4">
+                        <div>
+                            <h2 class="font-extrabold text-base text-emerald-400 flex items-center gap-2">
+                                <i class="fa-solid fa-cloud"></i> Kết nối Cơ sở dữ liệu Cloud thật (Supabase Miễn phí)
+                            </h2>
+                            <p class="text-xs text-slate-300 mt-1">Nhập thông tin dự án Supabase của bạn để đồng bộ đơn hàng thật, hình ảnh và dữ liệu cho tất cả khách truy cập trên GitHub Pages.</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block font-semibold text-slate-300 mb-1">Supabase Project URL</label>
+                            <input type="text" id="sb-url-input" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white" placeholder="https://xyzcompany.supabase.co">
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-slate-300 mb-1">Supabase Anon Public Key</label>
+                            <input type="password" id="sb-key-input" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...">
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <button onclick="saveSupabaseConfig()" class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold px-4 py-2 rounded-lg cursor-pointer">
+                            Kết nối & Đồng bộ ngay
+                        </button>
+                        <button onclick="clearSupabaseConfig()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-2 rounded-lg cursor-pointer text-xs">
+                            Ngắt kết nối (Dùng chế độ cục bộ)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- ==================== CÁC MODAL TƯƠNG TÁC ==================== -->
+
+    <!-- Modal Đăng Nhập Admin -->
+    <div id="admin-login-modal" class="fixed inset-0 bg-black/70 z-50 hidden items-center justify-center p-4 backdrop-blur-xs">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+            <div class="text-center space-y-1">
+                <div class="w-12 h-12 bg-cps-red text-white rounded-xl flex items-center justify-center mx-auto text-xl font-black shadow">
+                    <i class="fa-solid fa-user-shield"></i>
+                </div>
+                <h3 class="font-extrabold text-lg text-gray-900 pt-2">Đăng nhập Quản trị viên</h3>
+                <p id="login-hint-text" class="text-xs text-gray-500">Mật khẩu mặc định chế độ Demo: <strong>admin123</strong></p>
+            </div>
+            <form onsubmit="handleAdminLogin(event)" class="space-y-3 text-sm">
+                <div id="admin-email-field" class="hidden">
+                    <label class="block font-semibold text-gray-700 mb-1">Email Quản trị (Supabase)</label>
+                    <input type="email" id="admin-login-email" placeholder="admin@shop.com" class="w-full border border-gray-300 rounded-lg px-3 py-2">
+                </div>
+                <div>
+                    <label class="block font-semibold text-gray-700 mb-1">Mật khẩu</label>
+                    <input type="password" id="admin-login-pass" required placeholder="Nhập mật khẩu..." class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:border-cps-red">
+                </div>
+                <button type="submit" class="w-full bg-cps-red hover:bg-cps-darkred text-white font-bold py-2.5 rounded-xl shadow transition cursor-pointer">
+                    Đăng nhập hệ thống
+                </button>
+            </form>
+            <button onclick="closeModal('admin-login-modal')" class="w-full text-xs text-gray-400 hover:text-gray-600 text-center">Quay lại trang bán hàng</button>
+        </div>
+    </div>
+
+    <!-- Modal Thêm/Sửa Sản Phẩm (Admin) -->
+    <div id="admin-product-modal" class="fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b pb-3">
+                <h3 id="admin-prod-modal-title" class="font-extrabold text-base sm:text-lg text-gray-900">Thêm sản phẩm iPhone mới</h3>
+                <button onclick="closeModal('admin-product-modal')" class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form onsubmit="saveAdminProduct(event)" class="space-y-3 text-xs sm:text-sm">
+                <input type="hidden" id="prod-id">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="sm:col-span-2">
+                        <label class="block font-bold text-gray-700 mb-1">Tên sản phẩm *</label>
+                        <input type="text" id="prod-name" required placeholder="VD: iPhone 16 Pro Max 256GB | Chính hãng VN/A" class="w-full border rounded-lg px-3 py-2">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-gray-700 mb-1">Dòng máy (Series)</label>
+                        <select id="prod-series" class="w-full border rounded-lg px-3 py-2">
+                            <option value="iPhone 16">iPhone 16</option>
+                            <option value="iPhone 15">iPhone 15</option>
+                            <option value="iPhone 14">iPhone 14</option>
+                            <option value="iPhone 13">iPhone 13</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-gray-700 mb-1">Dung lượng</label>
+                        <select id="prod-storage" class="w-full border rounded-lg px-3 py-2">
+                            <option value="128GB">128GB</option>
+                            <option value="256GB">256GB</option>
+                            <option value="512GB">512GB</option>
+                            <option value="1TB">1TB</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-gray-700 mb-1">Giá bán khuyến mãi (VNĐ) *</label>
+                        <input type="number" id="prod-price" required placeholder="33490000" class="w-full border rounded-lg px-3 py-2">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-gray-700 mb-1">Giá niêm yết gốc (VNĐ) *</label>
+                        <input type="number" id="prod-old-price" required placeholder="34990000" class="w-full border rounded-lg px-3 py-2">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block font-bold text-gray-700 mb-1">Link Hình Ảnh Sản Phẩm (Để trống sẽ dùng hình vẽ iPhone tự động)</label>
+                        <div class="flex gap-2">
+                            <input type="text" id="prod-image" placeholder="https://..." class="flex-1 border rounded-lg px-3 py-2">
+                            <label class="bg-gray-100 hover:bg-gray-200 px-3 py-2 rounded-lg cursor-pointer font-semibold text-xs flex items-center gap-1 shrink-0">
+                                <i class="fa-solid fa-upload"></i> Tải ảnh
+                                <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(this, 'prod-image')">
+                            </label>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-gray-700 mb-1">Màn hình</label>
+                        <input type="text" id="prod-screen" value="6.7 inch" class="w-full border rounded-lg px-3 py-2">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-gray-700 mb-1">Chip xử lý</label>
+                        <input type="text" id="prod-chip" value="Apple A18 Pro" class="w-full border rounded-lg px-3 py-2">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block font-bold text-gray-700 mb-1">Nội dung khuyến mãi</label>
+                        <input type="text" id="prod-promo" value="Trợ giá thu cũ 2 triệu + Trả góp 0% 3 KHÔNG" class="w-full border rounded-lg px-3 py-2">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-gray-700 mb-1">RAM</label>
+                        <input type="text" id="prod-ram" value="8GB" class="w-full border rounded-lg px-3 py-2">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-gray-700 mb-1">Camera sau</label>
+                        <input type="text" id="prod-camera" value="48MP + 48MP + 12MP" class="w-full border rounded-lg px-3 py-2">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-gray-700 mb-1">Dung lượng Pin / Thời lượng</label>
+                        <input type="text" id="prod-battery" value="33 giờ xem video" class="w-full border rounded-lg px-3 py-2">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-gray-700 mb-1"><i class="fa-brands fa-youtube text-red-600 mr-1"></i>Link Video Review (YouTube)</label>
+                        <input type="url" id="prod-video" placeholder="https://www.youtube.com/watch?v=..." class="w-full border rounded-lg px-3 py-2">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block font-bold text-gray-700 mb-1">Thư viện ảnh thực tế (Mỗi dòng 1 link ảnh hoặc bấm tải ảnh thêm)</label>
+                        <div class="flex gap-2 mb-1.5">
+                            <textarea id="prod-gallery" rows="2" placeholder="https://link-anh-1.jpg&#10;https://link-anh-2.jpg" class="flex-1 border rounded-lg px-3 py-2 text-xs"></textarea>
+                            <label class="bg-gray-100 hover:bg-gray-200 px-3 py-2 rounded-lg cursor-pointer font-semibold text-xs flex flex-col items-center justify-center gap-1 shrink-0">
+                                <i class="fa-solid fa-images text-base text-cps-red"></i>
+                                <span>Thêm ảnh</span>
+                                <input type="file" accept="image/*" class="hidden" onchange="handleGalleryImageUpload(this)">
+                            </label>
+                        </div>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block font-bold text-gray-700 mb-1">Bài viết giới thiệu & Đánh giá chi tiết sản phẩm</label>
+                        <textarea id="prod-description" rows="5" placeholder="Viết bài đánh giá chi tiết về thiết kế, màn hình, hiệu năng chip, camera và trải nghiệm thực tế của máy..." class="w-full border rounded-lg px-3 py-2"></textarea>
+                    </div>
+                    <div class="sm:col-span-2 flex items-center gap-2 pt-1">
+                        <input type="checkbox" id="prod-hotsale" class="w-4 h-4 accent-cps-red">
+                        <label for="prod-hotsale" class="font-bold text-cps-red cursor-pointer">Hiển thị trong khung HOTSALE CUỐI TUẦN</label>
+                    </div>
+                </div>
+                <div class="pt-3 flex justify-end gap-2 border-t">
+                    <button type="button" onclick="closeModal('admin-product-modal')" class="px-4 py-2 rounded-lg bg-gray-100 font-semibold">Hủy</button>
+                    <button type="submit" class="px-5 py-2 rounded-lg bg-cps-red text-white font-bold">Lưu sản phẩm</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Thêm/Sửa Banner (Admin) -->
+    <div id="admin-banner-modal" class="fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b pb-3">
+                <h3 class="font-extrabold text-base sm:text-lg text-gray-900">Cấu hình Banner</h3>
+                <button onclick="closeModal('admin-banner-modal')" class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form onsubmit="saveAdminBanner(event)" class="space-y-3 text-xs sm:text-sm">
+                <input type="hidden" id="ban-id">
+                <div>
+                    <label class="block font-bold text-gray-700 mb-1">Loại Banner</label>
+                    <select id="ban-type" class="w-full border rounded-lg px-3 py-2">
+                        <option value="main">Slide Banner Lớn (Bên trái)</option>
+                        <option value="sub">Banner Phụ Nhỏ (Bên phải)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-bold text-gray-700 mb-1">Nhãn nổi bật (Badge)</label>
+                    <input type="text" id="ban-badge" required placeholder="Sẵn hàng giao ngay" class="w-full border rounded-lg px-3 py-2">
+                </div>
+                <div>
+                    <label class="block font-bold text-gray-700 mb-1">Tiêu đề chính *</label>
+                    <input type="text" id="ban-title" required placeholder="iPhone 16 Pro Max Titan Sa Mạc" class="w-full border rounded-lg px-3 py-2">
+                </div>
+                <div>
+                    <label class="block font-bold text-gray-700 mb-1">Mô tả ngắn</label>
+                    <input type="text" id="ban-subtitle" required placeholder="Giảm ngay 3.000.000đ + Trợ giá thu cũ" class="w-full border rounded-lg px-3 py-2">
+                </div>
+                <div>
+                    <label class="block font-bold text-gray-700 mb-1">Hình ảnh nền Banner (Tùy chọn)</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="ban-image" placeholder="https://... (Để trống dùng nền Gradient)" class="flex-1 border rounded-lg px-3 py-2">
+                        <label class="bg-gray-100 hover:bg-gray-200 px-3 py-2 rounded-lg cursor-pointer font-semibold text-xs flex items-center gap-1 shrink-0">
+                            <i class="fa-solid fa-upload"></i> Tải ảnh
+                            <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(this, 'ban-image')">
+                        </label>
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-bold text-gray-700 mb-1">Lọc theo dòng máy khi bấm vào</label>
+                    <select id="ban-series" class="w-full border rounded-lg px-3 py-2">
+                        <option value="ALL">Tất cả iPhone</option>
+                        <option value="iPhone 16">iPhone 16</option>
+                        <option value="iPhone 15">iPhone 15</option>
+                        <option value="iPhone 14">iPhone 14</option>
+                        <option value="iPhone 13">iPhone 13</option>
+                    </select>
+                </div>
+                <div class="pt-3 flex justify-end gap-2 border-t">
+                    <button type="button" onclick="closeModal('admin-banner-modal')" class="px-4 py-2 rounded-lg bg-gray-100 font-semibold">Hủy</button>
+                    <button type="submit" class="px-5 py-2 rounded-lg bg-cps-red text-white font-bold">Lưu Banner</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Thêm/Sửa Bài Viết (Admin) -->
+    <div id="admin-article-modal" class="fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b pb-3">
+                <h3 class="font-extrabold text-base sm:text-lg text-gray-900">Biên tập Bài viết / Tin tức</h3>
+                <button onclick="closeModal('admin-article-modal')" class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form onsubmit="saveAdminArticle(event)" class="space-y-3 text-xs sm:text-sm">
+                <input type="hidden" id="art-id">
+                <div>
+                    <label class="block font-bold text-gray-700 mb-1">Tiêu đề bài viết *</label>
+                    <input type="text" id="art-title" required placeholder="Đánh giá chi tiết iPhone 16 Pro Max sau 1 tháng..." class="w-full border rounded-lg px-3 py-2">
+                </div>
+                <div>
+                    <label class="block font-bold text-gray-700 mb-1">Ảnh bìa bài viết</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="art-image" placeholder="https://..." class="flex-1 border rounded-lg px-3 py-2">
+                        <label class="bg-gray-100 hover:bg-gray-200 px-3 py-2 rounded-lg cursor-pointer font-semibold text-xs flex items-center gap-1 shrink-0">
+                            <i class="fa-solid fa-upload"></i> Tải ảnh
+                            <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(this, 'art-image')">
+                        </label>
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-bold text-gray-700 mb-1">Tóm tắt ngắn</label>
+                    <input type="text" id="art-summary" required class="w-full border rounded-lg px-3 py-2">
+                </div>
+                <div>
+                    <label class="block font-bold text-gray-700 mb-1">Nội dung chi tiết *</label>
+                    <textarea id="art-content" rows="5" required class="w-full border rounded-lg px-3 py-2"></textarea>
+                </div>
+                <div class="pt-3 flex justify-end gap-2 border-t">
+                    <button type="button" onclick="closeModal('admin-article-modal')" class="px-4 py-2 rounded-lg bg-gray-100 font-semibold">Hủy</button>
+                    <button type="submit" class="px-5 py-2 rounded-lg bg-cps-red text-white font-bold">Đăng bài</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Đọc Chi Tiết Bài Viết (Khách hàng) -->
+    <div id="article-reader-modal" class="fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-5 sm:p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b pb-3">                <span class="bg-cps-lightred text-cps-red text-xs font-bold px-2.5 py-1 rounded">Thông tin chi tiết</span>
+                <button onclick="closeModal('article-reader-modal')" class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <h2 id="reader-title" class="text-lg sm:text-xl font-extrabold text-gray-900"></h2>
+            <img id="reader-img" src="" class="w-full h-48 sm:h-56 object-cover rounded-xl hidden">
+            <div id="reader-content" class="text-xs sm:text-sm text-gray-700 leading-relaxed whitespace-pre-line"></div>
+        </div>
+    </div>
+
+    <!-- Modal Chi Tiết Sản Phẩm -->
+    <div id="product-modal" class="fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-2 sm:p-4 backdrop-blur-xs">
+        <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[92vh] overflow-y-auto shadow-2xl">
+            <div class="sticky top-0 bg-white border-b border-gray-100 px-4 sm:px-6 py-3.5 flex items-center justify-between z-20">
+                <h3 id="modal-title" class="font-extrabold text-sm sm:text-lg text-gray-900 line-clamp-1 pr-2">Chi tiết sản phẩm</h3>
+                <button onclick="closeModal('product-modal')" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-600 cursor-pointer shrink-0">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div id="modal-body" class="p-4 sm:p-6 space-y-6"></div>
+        </div>
+    </div>
+
+    <!-- Drawer Giỏ Hàng -->
+    <div id="cart-drawer-overlay" onclick="toggleCartDrawer()" class="fixed inset-0 bg-black/50 z-50 hidden transition-opacity"></div>
+    <aside id="cart-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-white z-50 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+        <div class="bg-cps-red text-white px-4 py-3.5 flex items-center justify-between">
+            <div class="flex items-center gap-2 font-bold text-base">
+                <i class="fa-solid fa-bag-shopping"></i>
+                <span>Giỏ hàng của bạn</span>
+            </div>
+            <button onclick="toggleCartDrawer()" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center cursor-pointer">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div id="cart-items-container" class="flex-1 overflow-y-auto p-4 space-y-3 bg-gray-50"></div>
+
+        <div id="cart-footer" class="border-t border-gray-200 p-4 bg-white space-y-3 hidden">
+            <div class="flex items-center justify-between text-sm">
+                <span class="text-gray-600 font-medium">Tạm tính:</span>
+                <span id="cart-total-price" class="text-lg font-extrabold text-cps-red">0₫</span>
+            </div>
+            <button onclick="openCheckoutModal()" class="w-full bg-cps-red hover:bg-cps-darkred text-white font-bold py-3 rounded-xl shadow-lg transition cursor-pointer uppercase tracking-wide text-sm">
+                Tiến hành đặt hàng
+            </button>
+        </div>
+    </aside>
+
+    <!-- Modal Đặt Hàng & Thanh Toán VietQR Thật -->
+    <div id="checkout-modal" class="fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full max-h-[92vh] overflow-y-auto p-5 sm:p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b pb-3">
+                <h3 class="font-extrabold text-lg text-gray-900">Thông tin đặt hàng</h3>
+                <button onclick="closeModal('checkout-modal')" class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            
+            <form id="checkout-form" onsubmit="submitOrder(event)" class="space-y-3 text-sm">
+                <div>
+                    <label class="block font-semibold text-gray-700 mb-1">Họ và tên người nhận *</label>
+                    <input type="text" id="order-name" required placeholder="Nguyễn Văn A" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:border-cps-red">
+                </div>
+                <div>
+                    <label class="block font-semibold text-gray-700 mb-1">Số điện thoại *</label>
+                    <input type="tel" id="order-phone" required placeholder="0901234567" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:border-cps-red">
+                </div>
+                <div>
+                    <label class="block font-semibold text-gray-700 mb-1">Địa chỉ nhận hàng *</label>
+                    <input type="text" id="order-address" required placeholder="Số nhà, tên đường, phường/xã, quận/huyện..." class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:border-cps-red">
+                </div>
+                <div>
+                    <label class="block font-semibold text-gray-700 mb-1">Phương thức thanh toán</label>
+                    <select id="order-payment" onchange="toggleVietQRPreview()" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:border-cps-red">
+                        <option value="COD">Thanh toán khi nhận hàng (COD)</option>
+                        <option value="VIETQR">Chuyển khoản ngân hàng (Quét mã VietQR)</option>
+                    </select>
+                </div>
+
+                <!-- Khung hiển thị mã VietQR tự động -->
+                <div id="vietqr-box" class="hidden bg-blue-50 border border-blue-200 rounded-xl p-3 text-center space-y-2">
+                    <div class="text-xs font-bold text-blue-900">Quét mã QR bằng ứng dụng Ngân hàng</div>
+                    <img id="vietqr-img" src="" alt="Mã VietQR" class="w-44 h-44 sm:w-48 sm:h-48 mx-auto rounded-lg shadow bg-white p-1">
+                    <div class="text-[11px] text-gray-600">Hệ thống đã tự điền sẵn số tiền & nội dung chuyển khoản.</div>
+                </div>
+
+                <div class="pt-2">
+                    <button type="submit" class="w-full bg-cps-red hover:bg-cps-darkred text-white font-bold py-3 rounded-xl shadow transition cursor-pointer">
+                        XÁC NHẬN ĐẶT HÀNG
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Tra Cứu Đơn Hàng (Khách hàng) -->
+    <div id="order-lookup-modal" class="fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full max-h-[85vh] overflow-y-auto p-5 sm:p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b pb-3">
+                <h3 class="font-extrabold text-base sm:text-lg text-gray-900"><i class="fa-solid fa-magnifying-glass text-cps-red mr-1.5"></i>Tra cứu đơn hàng</h3>
+                <button onclick="closeModal('order-lookup-modal')" class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="space-y-2">
+                <input type="text" id="lookup-input" placeholder="Mã đơn hàng (ví dụ CPS123456)" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-cps-red">
+                <div class="flex gap-2">
+                    <input type="tel" id="lookup-phone" placeholder="Số điện thoại đặt hàng" class="flex-1 min-w-0 border border-gray-300 rounded-lg px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-cps-red">
+                    <button onclick="searchCustomerOrders()" class="bg-cps-red text-white font-bold px-4 py-2 rounded-lg text-xs sm:text-sm cursor-pointer shrink-0">Tìm kiếm</button>
+                </div>
+            </div>
+            <div id="lookup-results" class="space-y-2 text-xs">
+                <p class="text-gray-500 text-center py-4">Nhập mã đơn hàng và số điện thoại dùng khi đặt hàng.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Thu Cũ Đổi Mới -->
+    <div id="tradein-modal" class="fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b pb-3">
+                <h3 class="font-extrabold text-base sm:text-lg text-cps-red flex items-center gap-2">
+                    <i class="fa-solid fa-arrows-rotate"></i> Định giá Thu cũ đổi mới
+                </h3>
+                <button onclick="closeModal('tradein-modal')" class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="space-y-3 text-sm">
+                <div>
+                    <label class="block font-semibold text-gray-700 mb-1">Chọn dòng iPhone cũ của bạn</label>
+                    <select id="old-phone-select" onchange="calculateTradeIn()" class="w-full border border-gray-300 rounded-lg px-3 py-2">
+                        <option value="21000000">iPhone 15 Pro Max 256GB</option>
+                        <option value="16500000">iPhone 14 Pro Max 128GB</option>
+                        <option value="11000000">iPhone 13 Pro Max 128GB</option>
+                        <option value="8200000">iPhone 13 128GB</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-semibold text-gray-700 mb-1">Tình trạng máy</label>
+                    <select id="old-phone-condition" onchange="calculateTradeIn()" class="w-full border border-gray-300 rounded-lg px-3 py-2">
+                        <option value="1">Loại 1: Máy đẹp như mới, pin > 88%</option>
+                        <option value="0.9">Loại 2: Trầy xước nhẹ vỏ/màn, pin > 80%</option>
+                        <option value="0.75">Loại 3: Cấn móp hoặc đã thay pin</option>
+                    </select>
+                </div>
+                <div class="bg-cps-lightred border border-red-200 p-4 rounded-xl text-center space-y-1">
+                    <div class="text-xs text-gray-600">Giá thu lại dự kiến (Đã gồm trợ giá 2 triệu):</div>
+                    <div id="tradein-result" class="text-2xl font-black text-cps-red">23.000.000₫</div>
+                </div>
+                <button onclick="closeModal('tradein-modal'); showToast('Đã lưu phiếu định giá thu cũ!')" class="w-full bg-cps-red text-white font-bold py-2.5 rounded-xl hover:bg-cps-darkred transition cursor-pointer">
+                    Đăng ký giữ ưu đãi trợ giá
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Thông báo -->
+    <div id="toast-notification" class="fixed bottom-5 right-4 left-4 sm:left-auto sm:right-5 bg-gray-900 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 transform translate-y-24 opacity-0 transition-all duration-300 z-50">
+        <i class="fa-solid fa-circle-check text-green-400 text-base shrink-0"></i>
+        <span id="toast-message">Thông báo</span>
+    </div>
+
+    <script>
+        // ==================== DỮ LIỆU MẶC ĐỊNH BAN ĐẦU ====================
+        const DEFAULT_SETTINGS = {
+            brandName: "cellphoneS",
+            logoUrl: "",
+            hotline: "1800.2097",
+            hotlineBuyText: "1800.2097 (7h30 - 22h00)",
+            hotlineComplaintText: "1800.2063 (8h00 - 21h30)",
+            hotlineWarrantyText: "1800.2064 (8h00 - 21h00)",
+            socialYoutube: "https://youtube.com",
+            socialFacebook: "https://facebook.com",
+            socialTiktok: "https://tiktok.com",
+            copyrightText: "© 2026 Hệ thống bán lẻ iPhone chính hãng VN/A. Vận hành trên nền tảng GitHub Pages & Supabase Cloud.",
+            policies: [
+                { title: "Mua hàng và thanh toán Online", url: "", content: "Hỗ trợ thanh toán COD khi nhận hàng, chuyển khoản qua mã VietQR tự động hoặc trả góp 0% qua thẻ tín dụng." },
+                { title: "Mua hàng trả góp Online", url: "", content: "Áp dụng trả góp 0% lãi suất kỳ hạn 3 - 12 tháng cho chủ thẻ tín dụng của hơn 25 ngân hàng tại Việt Nam." },
+                { title: "Chính sách giao hàng toàn quốc", url: "", content: "Miễn phí giao hàng toàn quốc cho đơn từ 300.000đ. Giao hỏa tốc 2H tại khu vực nội thành." },
+                { title: "Chính sách bảo hành chính hãng Apple", url: "", content: "100% iPhone bán ra là hàng chính hãng VN/A, bảo hành 12 tháng theo tiêu chuẩn Apple tại các trung tâm ủy quyền toàn quốc." }
+            ],
+            address: "350-352 Võ Văn Kiệt, Phường Cô Giang, Quận 1, TP. Hồ Chí Minh",
+            topbarText: "Thu cũ giá ngon - Lên đời tiết kiệm",
+            bankId: "MB",
+            bankAcc: "0901234567",
+            bankOwner: "CELLPHONES STORE",
+            seoTitle: "Tại sao nên mua iPhone chính hãng VN/A tại CellphoneS?",
+            seoDesc: "Hệ thống bán lẻ ủy quyền chính hãng Apple tại Việt Nam. Cam kết 100% máy mới nguyên seal, bảo hành 12 tháng toàn quốc, hỗ trợ trả góp 0% và thu cũ đổi mới trợ giá lên đến 4 triệu đồng."
+        };
+
+        const DEFAULT_BANNERS = [
+            { id: 1, type: "main", badge: "Sẵn hàng giao ngay", title: "iPhone 16 Pro Max Titan Sa Mạc", subtitle: "Giảm ngay 3.000.000đ + Trợ giá thu cũ 2 triệu. Trả góp 0%.", image: "", series: "iPhone 16", grad: "from-[#1a1a1d] via-[#2c2c34] to-[#4e181e]" },
+            { id: 2, type: "main", badge: "Hotsale Cuối Tuần", title: "iPhone 15 Pro Max Giá Chạm Đáy", subtitle: "Chỉ từ 28.990.000đ. Tặng thêm ưu đãi Smember giảm thêm 1%.", image: "", series: "iPhone 15", grad: "from-[#D70018] to-[#8a000f]" },
+            { id: 3, type: "main", badge: "Sinh Viên & Giáo Viên", title: "Back To School Giảm Thêm 600K", subtitle: "Áp dụng cho iPhone 13, iPhone 14 và iPhone 15 Series VN/A.", image: "", series: "iPhone 14", grad: "from-[#0f2027] via-[#203a43] to-[#2c5364]" },
+            { id: 4, type: "sub", badge: "THU CŨ ĐỔI MỚI", title: "Lên đời iPhone 16 Pro", subtitle: "Trợ giá thêm đến 2.000.000đ", image: "", series: "iPhone 16", grad: "from-rose-50 to-red-100" },
+            { id: 5, type: "sub", badge: "ĐẶC QUYỀN SMEMBER", title: "Chiết khấu thêm 1%", subtitle: "Tặng voucher sinh nhật 500K", image: "", series: "ALL", grad: "from-amber-50 to-orange-100" }
+        ];
+
+        const DEFAULT_PRODUCTS = [
+            {
+                id: 1, name: "iPhone 16 Pro Max 256GB | Chính hãng VN/A", series: "iPhone 16", storage: "256GB",
+                price: 33490000, oldPrice: 34990000, hotsale: true, image: "",
+                videoUrl: "https://www.youtube.com/watch?v=eDqfg_LexCQ",
+                gallery: [],
+                description: "iPhone 16 Pro Max đánh dấu bước nhảy vọt về thiết kế và hiệu năng với màn hình Super Retina XDR 6.9 inch lớn nhất từ trước đến nay cùng viền màn hình siêu mỏng.\n\n• Nút Điều Khiển Camera (Camera Control) hoàn toàn mới: Cho phép truy cập nhanh camera, điều chỉnh thu phóng, phơi sáng và chiều sâu trường ảnh chỉ bằng thao tác trượt ngón tay mượt mà.\n• Sức mạnh từ chip Apple A18 Pro tiến trình 3nm thế hệ thứ hai: Xử lý mượt mà mọi tựa game đồ họa AAA và tối ưu hóa cho hệ thống trí tuệ nhân tạo Apple Intelligence.\n• Hệ thống Camera Pro 48MP Fusion: Hỗ trợ quay video 4K Dolby Vision ở tốc độ 120 fps chuẩn điện ảnh cùng 4 micro chuẩn studio.",
+                specs: { screen: "6.9 inch Super Retina XDR", chip: "Apple A18 Pro", ram: "8GB", camera: "48MP + 48MP + 12MP", battery: "33 giờ xem video" },
+                promoText: "Trợ giá thu cũ 2 triệu + Trả góp 0% 3 KHÔNG",
+                colors: [
+                    { name: "Titan Sa Mạc", hex: "#d4bfa8", bodyGrad: "from-[#d4bfa8] to-[#b59d82]" },
+                    { name: "Titan Tự Nhiên", hex: "#9a9893", bodyGrad: "from-[#a8a6a1] to-[#7d7b76]" },
+                    { name: "Titan Đen", hex: "#2c2c2e", bodyGrad: "from-[#3a3a3c] to-[#1c1c1e]" }
+                ]
+            },
+            {
+                id: 2, name: "iPhone 16 Pro 128GB | Chính hãng VN/A", series: "iPhone 16", storage: "128GB",
+                price: 27990000, oldPrice: 28990000, hotsale: true, image: "",
+                videoUrl: "https://www.youtube.com/watch?v=eDqfg_LexCQ",
+                gallery: [],
+                description: "iPhone 16 Pro sở hữu toàn bộ sức mạnh của dòng Pro trong một kích thước 6.3 inch gọn gàng, vừa vặn trong lòng bàn tay.\n\n• Khung viền Titan Cấp 5 siêu bền bỉ nhưng trọng lượng cực nhẹ.\n• Camera Telephoto 5x tetraprism nay đã có mặt trên phiên bản Pro tiêu chuẩn.\n• Chip A18 Pro mang lại hiệu suất CPU nhanh hơn 15% và tiết kiệm điện năng vượt trội.",
+                specs: { screen: "6.3 inch Super Retina XDR", chip: "Apple A18 Pro", ram: "8GB", camera: "48MP + 48MP + 12MP", battery: "27 giờ xem video" },
+                promoText: "Giảm thêm 500K khi thanh toán qua thẻ tín dụng",
+                colors: [
+                    { name: "Titan Sa Mạc", hex: "#d4bfa8", bodyGrad: "from-[#d4bfa8] to-[#b59d82]" },
+                    { name: "Titan Đen", hex: "#2c2c2e", bodyGrad: "from-[#3a3a3c] to-[#1c1c1e]" }
+                ]
+            },
+            {
+                id: 3, name: "iPhone 16 128GB | Chính hãng VN/A", series: "iPhone 16", storage: "128GB",
+                price: 21890000, oldPrice: 22990000, hotsale: true, image: "",
+                videoUrl: "https://www.youtube.com/watch?v=GDlkCkcIqTs",
+                gallery: [],
+                description: "iPhone 16 lột xác với cụm camera đặt dọc hỗ trợ quay video không gian (Spatial Video) cùng bảng màu trẻ trung cá tính.\n\n• Trang bị nút Tác Vụ (Action Button) và nút Điều Khiển Camera hiện đại.\n• Chip Apple A18 nhảy vọt 2 thế hệ so với iPhone 15, sẵn sàng cho Apple Intelligence.",
+                specs: { screen: "6.1 inch OLED", chip: "Apple A18", ram: "8GB", camera: "48MP + 12MP", battery: "22 giờ xem video" },
+                promoText: "Trả góp 0% 3 KHÔNG + Thu cũ trợ giá 1.5 triệu",
+                colors: [
+                    { name: "Xanh Lưu Ly", hex: "#6a88f7", bodyGrad: "from-[#7a96ff] to-[#4c6ce0]" },
+                    { name: "Hồng", hex: "#f4a4c0", bodyGrad: "from-[#ffb5cf] to-[#db84a3]" }
+                ]
+            },
+            {
+                id: 4, name: "iPhone 15 Pro Max 256GB | Chính hãng VN/A", series: "iPhone 15", storage: "256GB",
+                price: 28990000, oldPrice: 34990000, hotsale: true, image: "",
+                videoUrl: "",
+                gallery: [],
+                description: "iPhone 15 Pro Max với khung viền Titan chuẩn hàng không vũ trụ, cổng sạc USB-C tốc độ cao USB 3 và ống kính tiềm vọng zoom quang học 5x sắc nét.",
+                specs: { screen: "6.7 inch Super Retina XDR", chip: "Apple A17 Pro", ram: "8GB", camera: "48MP + 12MP + 12MP", battery: "4422 mAh" },
+                promoText: "Giá Hotsale giảm sâu 6 triệu - Số lượng có hạn",
+                colors: [
+                    { name: "Titan Tự Nhiên", hex: "#9a9893", bodyGrad: "from-[#a8a6a1] to-[#7d7b76]" },
+                    { name: "Titan Xanh", hex: "#2f3847", bodyGrad: "from-[#3c4759] to-[#1e242e]" }
+                ]
+            },
+            {
+                id: 5, name: "iPhone 15 128GB | Chính hãng VN/A", series: "iPhone 15", storage: "128GB",
+                price: 19290000, oldPrice: 22990000, hotsale: false, image: "",
+                videoUrl: "",
+                gallery: [],
+                description: "iPhone 15 mang thiết kế mặt lưng kính pha màu nhám sang trọng, màn hình Dynamic Island thông minh và camera chính nâng cấp lên 48MP.",
+                specs: { screen: "6.1 inch OLED", chip: "Apple A16 Bionic", ram: "6GB", camera: "48MP + 12MP", battery: "3349 mAh" },
+                promoText: "Dynamic Island + Cổng sạc USB-C tiện lợi",
+                colors: [
+                    { name: "Hồng", hex: "#f7d1dc", bodyGrad: "from-[#fce1e9] to-[#ebbac8]" },
+                    { name: "Đen", hex: "#2c2c2e", bodyGrad: "from-[#3a3a3c] to-[#1c1c1e]" }
+                ]
+            },
+            {
+                id: 6, name: "iPhone 14 128GB | Chính hãng VN/A", series: "iPhone 14", storage: "128GB",
+                price: 16590000, oldPrice: 19990000, hotsale: false, image: "",
+                videoUrl: "",
+                gallery: [],
+                description: "iPhone 14 sở hữu hiệu năng ổn định lâu dài với chip A15 Bionic 5 nhân GPU, camera quay phim Action Mode chống rung siêu mượt.",
+                specs: { screen: "6.1 inch OLED", chip: "Apple A15 Bionic", ram: "6GB", camera: "12MP + 12MP", battery: "3279 mAh" },
+                promoText: "Giảm thêm 500K cho HSSV + Trả góp 0%",
+                colors: [
+                    { name: "Tím Nhạt", hex: "#e2d7eb", bodyGrad: "from-[#efe6f7] to-[#cbbcd9]" },
+                    { name: "Trắng", hex: "#f5f5f7", bodyGrad: "from-[#ffffff] to-[#e5e5ea]" }
+                ]
+            },
+            {
+                id: 7, name: "iPhone 13 128GB | Chính hãng VN/A", series: "iPhone 13", storage: "128GB",
+                price: 13490000, oldPrice: 17990000, hotsale: false, image: "",
+                videoUrl: "",
+                gallery: [],
+                description: "iPhone 13 là mẫu iPhone có mức giá dễ tiếp cận nhất nhưng vẫn đáp ứng trọn vẹn nhu cầu chụp ảnh đẹp, quay video sắc nét và sử dụng mượt mà nhiều năm.",
+                specs: { screen: "6.1 inch OLED", chip: "Apple A15 Bionic", ram: "4GB", camera: "12MP + 12MP", battery: "3240 mAh" },
+                promoText: "iPhone quốc dân bán chạy nhất phân khúc dưới 14 triệu",
+                colors: [
+                    { name: "Hồng", hex: "#f7d1dc", bodyGrad: "from-[#fce1e9] to-[#ebbac8]" },
+                    { name: "Đen", hex: "#2c2c2e", bodyGrad: "from-[#3a3a3c] to-[#1c1c1e]" }
+                ]
+            }
+        ];
+
+        const DEFAULT_ARTICLES = [
+            { id: 1, title: "Đánh giá iPhone 16 Pro Max: Camera Control có thực sự hữu ích?", summary: "Trải nghiệm thực tế nút điều khiển camera mới và thời lượng pin ấn tượng trên dòng Pro Max.", content: "iPhone 16 Pro Max mang đến màn hình lớn 6.9 inch với viền siêu mỏng, chip A18 Pro mạnh mẽ vượt trội cho các tác vụ Apple Intelligence và nút Camera Control giúp thao tác chụp ảnh chuyên nghiệp hơn bao giờ hết.", image: "" },
+            { id: 2, title: "Bảng giá Thu cũ đổi mới iPhone 16 Series mới nhất tháng này", summary: "Trợ giá lên đời tới 4 triệu đồng khi đổi từ iPhone 13, 14, 15 sang iPhone 16 VN/A.", content: "Chương trình Thu cũ đổi mới tại hệ thống hỗ trợ định giá nhanh trong 5 phút, không phân biệt nguồn gốc máy cũ, trợ giá thêm trực tiếp vào giá bán máy mới.", image: "" },
+            { id: 3, title: "So sánh iPhone 15 Pro Max và iPhone 16 Pro Max: Nên chọn máy nào?", summary: "Phân tích chi tiết sự khác biệt về hiệu năng, camera và mức giá chênh lệch giữa 2 thế hệ.", content: "Nếu bạn cần màn hình lớn nhất, thời lượng pin trâu nhất và quay video 4K 120fps, iPhone 16 Pro Max là lựa chọn hoàn hảo. Trong khi đó iPhone 15 Pro Max đang có mức giá cực kỳ hấp dẫn.", image: "" },
+            { id: 4, title: "Hướng dẫn kiểm tra bảo hành iPhone chính hãng VN/A chính xác nhất", summary: "Cách tra cứu thông tin kích hoạt và thời hạn bảo hành Apple Việt Nam chỉ với số Serial.", content: "Tất cả iPhone bán ra tại cửa hàng đều là mã VN/A chính hãng, được bảo hành 12 tháng tại các trung tâm bảo hành ủy quyền Apple trên toàn quốc.", image: "" }
+        ];
+
+        // ==================== BIẾN TRẠNG THÁI & SUPABASE ====================
+        let supabaseClient = null;
+        let isCloudMode = false;
+        let isAdminAuthenticated = false;
+
+        let siteSettings = { ...DEFAULT_SETTINGS };
+        let bannersData = [...DEFAULT_BANNERS];
+        let productsData = [...DEFAULT_PRODUCTS];
+        let articlesData = [...DEFAULT_ARTICLES];
+        let ordersData = [];
+
+        let currentSeries = 'ALL';
+        let currentSearch = '';
+        let currentSort = 'popular';
+        let cart = [];
+        let activeSlide = 0;
+        const locations = ["Hồ Chí Minh", "Hà Nội", "Đà Nẵng", "Cần Thơ"];
+        let locationIdx = 0;
+
+        // ==================== KHỞI TẠO KẾT NỐI SUPABASE HOẶC CỤC BỘ ====================
+        const SUPABASE_PROJECT_URL = 'https://bbmbsqxwspvptgozcvyg.supabase.co';
+        const SUPABASE_PUBLIC_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJibWJzcXh3c3B2cHRnb3pjdnlnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwMTM0NjUsImV4cCI6MjExMjU4OTQ2NX0.8xuCxfyzNHW67AZ3V7llhHi6fFNbIMWJ_ETcRMuWrcw';
+
+        function initBackend() {
+            const sbUrl = SUPABASE_PROJECT_URL;
+            const sbKey = SUPABASE_PUBLIC_ANON_KEY;
+
+            if (sbUrl && sbKey && window.supabase) {
+                try {
+                    supabaseClient = window.supabase.createClient(sbUrl, sbKey);
+                    isCloudMode = true;
+                    document.getElementById('sb-url-input').value = sbUrl;
+                    document.getElementById('sb-key-input').value = sbKey;
+                    updateConnectionUI(true);
+                } catch (e) {
+                    console.error("Lỗi khởi tạo Supabase:", e);
+                    isCloudMode = false;
+                    updateConnectionUI(false);
+                }
+            } else {
+                isCloudMode = false;
+                supabaseClient = null;
+                updateConnectionUI(false);
+            }
+        }
+
+        function updateConnectionUI(cloud) {
+            const badge = document.getElementById('connection-status-badge');
+            const adminLabel = document.getElementById('admin-mode-label');
+            const loginHint = document.getElementById('login-hint-text');
+            const emailField = document.getElementById('admin-email-field');
+
+            if (cloud) {
+                badge.className = "hidden sm:inline-flex items-center gap-1.5 text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200";
+                badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Đã kết nối Supabase Cloud`;
+                adminLabel.textContent = "Chế độ Cloud Trực Tuyến (Supabase)";
+                adminLabel.className = "text-[11px] text-emerald-400";
+                loginHint.textContent = "Đăng nhập bằng tài khoản Admin đã tạo trên Supabase Authentication";
+                emailField.classList.remove('hidden');
+            } else {
+                badge.className = "hidden sm:inline-flex items-center gap-1.5 text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200";
+                badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Chế độ Demo cục bộ`;
+                adminLabel.textContent = "Chế độ Demo Cục Bộ (Lưu trên trình duyệt)";
+                adminLabel.className = "text-[11px] text-amber-400";
+                loginHint.textContent = "Không thể kết nối máy chủ. Vui lòng tải lại trang hoặc thử lại sau.";
+                emailField.classList.remove('hidden');
+            }
+        }
+
+        async function loadAllData() {
+            if (isCloudMode && supabaseClient) {
+                try {
+                    const { data: setRow } = await supabaseClient.from('site_settings').select('*').eq('id', 1).single();
+                    if (setRow && setRow.data) siteSettings = { ...DEFAULT_SETTINGS, ...setRow.data };
+
+                    const { data: banRows } = await supabaseClient.from('banners').select('*').order('id', { ascending: true });
+                    if (banRows && banRows.length > 0) bannersData = banRows;
+
+                    const { data: prodRows } = await supabaseClient.from('products').select('*').order('id', { ascending: true });
+                    if (prodRows && prodRows.length > 0) productsData = prodRows;
+
+                    const { data: artRows } = await supabaseClient.from('articles').select('*').order('id', { ascending: false });
+                    if (artRows && artRows.length > 0) articlesData = artRows;
+
+                    const { data: ordRows } = await supabaseClient.from('orders').select('*').order('created_at', { ascending: false });
+                    if (ordRows) ordersData = ordRows;
+
+                } catch (err) {
+                    console.warn("Đang dùng dữ liệu dự phòng do chưa tạo đủ bảng trên Supabase:", err);
+                }
+            } else {
+                const savedSet = localStorage.getItem('cps_demo_settings');
+                if (savedSet) siteSettings = JSON.parse(savedSet);
+
+                const savedBan = localStorage.getItem('cps_demo_banners');
+                if (savedBan) bannersData = JSON.parse(savedBan);
+
+                const savedProd = localStorage.getItem('cps_demo_products');
+                if (savedProd) productsData = JSON.parse(savedProd);
+
+                const savedArt = localStorage.getItem('cps_demo_articles');
+                if (savedArt) articlesData = JSON.parse(savedArt);
+
+                const savedOrd = localStorage.getItem('cps_demo_orders');
+                if (savedOrd) ordersData = JSON.parse(savedOrd);
+            }
+
+            renderStorefront();
+            if (isAdminAuthenticated) renderAdminDashboard();
+        }
+
+        // ==================== RENDER GIAO DIỆN KHÁCH HÀNG ====================
+        function formatVND(amount) {
+            return Number(amount || 0).toLocaleString('vi-VN') + '₫';
+        }
+
+        function renderStorefront() {
+            // 1. Áp dụng Settings (Logo, Hotline, Topbar, Footer, SEO)
+            const logoEl = document.getElementById('ui-brand-logo');
+            if (siteSettings.logoUrl) {
+                logoEl.innerHTML = `<img src="${siteSettings.logoUrl}" alt="${siteSettings.brandName}" class="h-7 sm:h-9 w-auto max-w-[110px] sm:max-w-[150px] object-contain rounded">`;
+            } else {
+                const name = siteSettings.brandName || "cellphoneS";
+                const mainPart = name.slice(0, -1);
+                const lastChar = name.slice(-1);
+                logoEl.innerHTML = `<span>${mainPart}</span><span class="bg-white text-cps-red px-1.5 py-0.5 rounded-md text-base sm:text-xl leading-none font-black">${lastChar}</span>`;
+            }
+
+            document.getElementById('ui-topbar-1').innerHTML = `<i class="fa-solid fa-rotate"></i> ${siteSettings.topbarText}`;
+            document.getElementById('ui-header-hotline').textContent = siteSettings.hotline;
+            document.getElementById('ui-header-hotline-link').href = `tel:${siteSettings.hotline.replace(/\./g, '')}`;
+            
+            // Render Tổng đài hỗ trợ Footer
+            const buyTxt = siteSettings.hotlineBuyText || `${siteSettings.hotline} (7h30 - 22h00)`;
+            const compTxt = siteSettings.hotlineComplaintText || "1800.2063 (8h00 - 21h30)";
+            const warrTxt = siteSettings.hotlineWarrantyText || "1800.2064 (8h00 - 21h00)";
+            document.getElementById('ui-footer-hotlines').innerHTML = `
+                <li>Gọi mua hàng: <strong class="text-gray-900">${buyTxt}</strong></li>
+                <li>Gọi khiếu nại: <strong class="text-gray-900">${compTxt}</strong></li>
+                <li>Gọi bảo hành: <strong class="text-gray-900">${warrTxt}</strong></li>
+            `;
+
+            // Render Danh sách Chính sách Footer
+            const policies = Array.isArray(siteSettings.policies) ? siteSettings.policies : DEFAULT_SETTINGS.policies;
+            document.getElementById('ui-footer-policies').innerHTML = policies.map((pol, idx) => {
+                if (pol.url && pol.url.trim() !== '') {
+                    return `<li><a href="${pol.url}" target="_blank" rel="noopener noreferrer" class="hover:text-cps-red">${pol.title}</a></li>`;
+                }
+                return `<li><a href="#" onclick="openPolicyReader(${idx}); return false;" class="hover:text-cps-red">${pol.title}</a></li>`;
+            }).join('');
+
+            // Render Mạng xã hội Footer
+            const ytBtn = document.getElementById('ui-social-youtube');
+            const fbBtn = document.getElementById('ui-social-facebook');
+            const ttBtn = document.getElementById('ui-social-tiktok');
+
+            ytBtn.href = siteSettings.socialYoutube || '#';
+            ytBtn.classList.toggle('hidden', !siteSettings.socialYoutube);
+
+            fbBtn.href = siteSettings.socialFacebook || '#';
+            fbBtn.classList.toggle('hidden', !siteSettings.socialFacebook);
+
+            ttBtn.href = siteSettings.socialTiktok || '#';
+            ttBtn.classList.toggle('hidden', !siteSettings.socialTiktok);
+
+            document.getElementById('ui-footer-address').textContent = siteSettings.address;
+            document.getElementById('ui-footer-copyright').textContent = siteSettings.copyrightText || DEFAULT_SETTINGS.copyrightText;
+            document.getElementById('ui-seo-title').textContent = siteSettings.seoTitle;
+            document.getElementById('ui-seo-desc').textContent = siteSettings.seoDesc;
+
+            // 2. Render Banners
+            const mainBanners = bannersData.filter(b => b.type === 'main');
+            const subBanners = bannersData.filter(b => b.type === 'sub');
+
+            const sliderEl = document.getElementById('banner-slider');
+            const tabsEl = document.getElementById('banner-tabs');
+
+            if (mainBanners.length > 0) {
+                sliderEl.innerHTML = mainBanners.map((b, idx) => `
+                    <div class="banner-slide absolute inset-0 transition-opacity duration-500 ${idx === 0 ? 'opacity-100' : 'opacity-0 pointer-events-none'} bg-gradient-to-r ${b.grad || 'from-[#1a1a1d] to-[#4e181e]'} text-white p-4 sm:p-10 flex items-center justify-between"
+                         style="${b.image ? `background-image: linear-gradient(to right, rgba(0,0,0,0.75), rgba(0,0,0,0.2)), url('${b.image}'); background-size: cover; background-position: center;` : ''}">
+                        <div class="max-w-md space-y-1.5 sm:space-y-3 z-10">
+                            <span class="inline-block bg-cps-red text-white text-[10px] sm:text-xs font-bold px-2.5 py-0.5 sm:py-1 rounded-full uppercase tracking-wider">${b.badge}</span>
+                            <h2 class="text-lg sm:text-3xl font-extrabold tracking-tight leading-tight">${b.title}</h2>
+                            <p class="text-[11px] sm:text-sm text-gray-200 line-clamp-2">${b.subtitle}</p>
+                            <div class="pt-1">
+                                <button onclick="filterBySeries('${b.series || 'ALL'}')" class="bg-cps-red hover:bg-cps-darkred text-white font-bold text-xs sm:text-sm px-4 sm:px-5 py-2 sm:py-2.5 rounded-lg shadow-lg transition cursor-pointer">
+                                    MUA NGAY <i class="fa-solid fa-arrow-right ml-1"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+
+                tabsEl.style.gridTemplateColumns = `repeat(${mainBanners.length}, minmax(0, 1fr))`;
+                tabsEl.innerHTML = mainBanners.map((b, idx) => `
+                    <button onclick="setSlide(${idx})" id="slide-tab-${idx}" class="slide-tab py-2 sm:py-2.5 px-1.5 sm:px-2 border-b-2 ${idx === 0 ? 'border-cps-red text-cps-red font-bold' : 'border-transparent text-gray-600'} hover:text-cps-red truncate cursor-pointer transition">
+                        ${b.title}
+                    </button>
+                `).join('');
+            }
+
+            const subContainer = document.getElementById('sub-banners-container');
+            subContainer.innerHTML = subBanners.slice(0, 2).map(b => `
+                <div onclick="filterBySeries('${b.series || 'ALL'}')" class="bg-gradient-to-br ${b.grad || 'from-rose-50 to-red-100'} border border-red-200 rounded-xl p-3 sm:p-4 flex flex-col justify-between cursor-pointer hover:shadow-md transition relative overflow-hidden"
+                     style="${b.image ? `background-image: linear-gradient(to right, rgba(255,255,255,0.9), rgba(255,255,255,0.6)), url('${b.image}'); background-size: cover;` : ''}">
+                    <div>
+                        <span class="bg-cps-red text-white text-[9px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5 rounded">${b.badge}</span>
+                        <h3 class="font-extrabold text-gray-900 text-xs sm:text-base mt-1.5 line-clamp-1">${b.title}</h3>
+                        <p class="text-[11px] sm:text-xs text-gray-700 mt-0.5 line-clamp-2">${b.subtitle}</p>
+                    </div>
+                    <div class="flex items-center justify-between mt-2 sm:mt-3">
+                        <span class="text-[11px] sm:text-xs font-bold text-cps-red">Xem ngay &rarr;</span>
+                    </div>
+                </div>
+            `).join('');
+
+            // 3. Render Hotsale & Sản phẩm chính
+            renderHotsale();
+            applyFilters();
+
+            // 4. Render Bài viết
+            const artGrid = document.getElementById('articles-grid');
+            artGrid.innerHTML = articlesData.map(art => `
+                <article onclick="openArticleReader(${art.id})" class="group bg-gray-50 hover:bg-white rounded-xl border border-gray-200/80 overflow-hidden cursor-pointer hover:shadow-md transition flex flex-col">
+                    <div class="h-32 sm:h-36 bg-gradient-to-tr from-slate-800 to-slate-600 relative overflow-hidden flex items-center justify-center">
+                        ${art.image 
+                            ? `<img src="${art.image}" alt="${art.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">`
+                            : `<i class="fa-brands fa-apple text-4xl sm:text-5xl text-white/30"></i>`
+                        }
+                    </div>
+                    <div class="p-3 sm:p-3.5 flex-1 flex flex-col justify-between space-y-1.5 sm:space-y-2">
+                        <h3 class="font-bold text-xs sm:text-sm text-gray-900 line-clamp-2 group-hover:text-cps-red transition">${art.title}</h3>
+                        <p class="text-[11px] text-gray-500 line-clamp-2">${art.summary}</p>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        function generatePhoneArtwork(product, colorObj, sizeClass = "w-28 h-36") {
+            if (product.image) {
+                return `<img src="${product.image}" alt="${product.name}" class="${sizeClass} mx-auto object-contain group-hover:scale-105 transition duration-300">`;
+            }
+            const colors = product.colors && product.colors.length > 0 ? product.colors : [{ name: "Tiêu chuẩn", hex: "#2c2c2e", bodyGrad: "from-[#3a3a3c] to-[#1c1c1e]" }];
+            const c = colorObj || colors[0];
+            const isPro = product.name.includes("Pro");
+            return `
+                <div class="relative ${sizeClass} mx-auto rounded-[20px] sm:rounded-[22px] bg-gradient-to-br ${c.bodyGrad} p-1.5 shadow-lg border border-black/15 flex flex-col justify-between transition-all duration-300 group-hover:scale-105">
+                    <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-black/15 p-1.5 grid grid-cols-2 gap-1 border border-white/20">
+                        <div class="w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-gray-900 border border-gray-400"></div>
+                        ${isPro ? `<div class="w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-gray-900 border border-gray-400"></div>` : `<div class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-amber-100 m-auto"></div>`}
+                        <div class="w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-gray-900 border border-gray-400"></div>
+                    </div>
+                    <div class="text-center my-auto opacity-40">
+                        <i class="fa-brands fa-apple text-xl sm:text-2xl text-white"></i>
+                    </div>
+                    <div class="text-[8px] font-bold text-center opacity-50 text-white">VN/A</div>
+                </div>
+            `;
+        }
+
+        function createProductCardHTML(product) {
+            const discountPercent = product.oldPrice > product.price ? Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100) : 0;
+            const colors = product.colors && product.colors.length > 0 ? product.colors : [{ name: "Tiêu chuẩn", hex: "#333", bodyGrad: "from-gray-700 to-gray-900" }];
+            const defaultColor = colors[0];
+
+            return `
+                <div class="product-card bg-white rounded-xl p-2 sm:p-3 flex flex-col justify-between relative group overflow-hidden border border-gray-100">
+                    ${discountPercent > 0 ? `
+                    <div class="discount-badge absolute top-0 left-0 w-16 sm:w-20 h-6 sm:h-7 flex items-center justify-center text-white text-[10px] sm:text-[11px] font-extrabold z-10">
+                        Giảm ${discountPercent}%
+                    </div>` : ''}
+
+                    <div class="absolute top-1.5 right-1.5 border border-blue-500 text-blue-600 bg-blue-50/90 text-[9px] sm:text-[10px] font-bold px-1 sm:px-1.5 py-0.5 rounded z-10">
+                        Trả góp 0%
+                    </div>
+
+                    <div onclick="openProductModal(${product.id})" class="pt-6 sm:pt-7 pb-2 sm:pb-3 cursor-pointer flex items-center justify-center relative">
+                        ${generatePhoneArtwork(product, defaultColor, "w-22 h-28 sm:w-28 sm:h-36")}
+                    </div>
+
+                    <div class="flex items-center justify-center gap-1.5 mb-1.5 sm:mb-2">
+                        ${colors.map((c, idx) => `
+                            <span title="${c.name}" class="w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full border ${idx === 0 ? 'ring-1 ring-offset-1 ring-cps-red border-gray-400' : 'border-gray-300'}" style="background-color: ${c.hex}"></span>
+                        `).join('')}
+                    </div>
+
+                    <div class="flex-1 flex flex-col justify-between space-y-1.5">
+                        <h3 onclick="openProductModal(${product.id})" class="font-bold text-xs sm:text-sm text-gray-800 line-clamp-2 hover:text-cps-red cursor-pointer leading-snug min-h-[2.2rem] sm:min-h-[2.4rem]">
+                            ${product.name}
+                        </h3>
+
+                        <div class="flex flex-wrap gap-1">
+                            <span class="bg-gray-100 text-gray-600 text-[9px] sm:text-[10px] px-1.5 py-0.5 rounded font-medium">${product.specs?.screen || '6.1 inch'}</span>
+                            <span class="bg-gray-100 text-gray-600 text-[9px] sm:text-[10px] px-1.5 py-0.5 rounded font-medium">${product.storage}</span>
+                        </div>
+
+                        <div class="pt-0.5 sm:pt-1">
+                            <div class="flex flex-wrap items-baseline gap-1 sm:gap-1.5">
+                                <span class="text-cps-red font-extrabold text-xs sm:text-base">${formatVND(product.price)}</span>
+                                ${product.oldPrice > product.price ? `<span class="text-gray-400 line-through text-[10px] sm:text-[11px] font-medium">${formatVND(product.oldPrice)}</span>` : ''}
+                            </div>
+                        </div>
+
+                        <div class="bg-[#f3f4f6] border border-gray-200/80 rounded-lg p-1.5 sm:p-2 text-[10px] sm:text-[11px] text-gray-700 line-clamp-2 leading-tight">
+                            ${product.promoText || 'Tặng gói bảo hành chính hãng 12 tháng'}
+                        </div>
+
+                        <div class="pt-1.5 flex items-center justify-between gap-1.5 border-t border-gray-100">
+                            <div class="flex items-center gap-0.5 text-amber-400 text-[10px] sm:text-[11px]">
+                                <i class="fa-solid fa-star"></i>
+                                <span class="font-bold text-gray-700 ml-0.5">5.0</span>
+                            </div>
+
+                            <button onclick="addToCart(${product.id}, '${defaultColor.name}')" class="bg-cps-lightred hover:bg-cps-red text-cps-red hover:text-white font-bold text-[10px] sm:text-[11px] px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-lg transition flex items-center gap-1 cursor-pointer shrink-0">
+                                <i class="fa-solid fa-cart-plus"></i>
+                                <span>Mua</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderHotsale() {
+            const hotsaleGrid = document.getElementById('hotsale-grid');
+            const hotsaleItems = productsData.filter(p => p.hotsale).slice(0, 4);
+            hotsaleGrid.innerHTML = hotsaleItems.map(p => createProductCardHTML(p)).join('');
+        }
+
+        function applyFilters() {
+            const storageFilter = document.getElementById('filter-storage').value;
+            const priceFilter = document.getElementById('filter-price').value;
+            const resetBtn = document.getElementById('reset-filter-btn');
+
+            if (currentSeries !== 'ALL' || storageFilter !== 'ALL' || priceFilter !== 'ALL' || currentSearch !== '') {
+                resetBtn.classList.remove('hidden');
+            } else {
+                resetBtn.classList.add('hidden');
+            }
+
+            let filtered = productsData.filter(p => {
+                if (currentSeries !== 'ALL' && p.series !== currentSeries) return false;
+                if (storageFilter !== 'ALL' && p.storage !== storageFilter) return false;
+                if (priceFilter === 'under15' && p.price >= 15000000) return false;
+                if (priceFilter === '15to25' && (p.price < 15000000 || p.price > 25000000)) return false;
+                if (priceFilter === 'over25' && p.price <= 25000000) return false;
+                if (currentSearch && !p.name.toLowerCase().includes(currentSearch.toLowerCase())) return false;
+                return true;
+            });
+
+            if (currentSort === 'price-asc') filtered.sort((a, b) => a.price - b.price);
+            else if (currentSort === 'price-desc') filtered.sort((a, b) => b.price - a.price);
+
+            const grid = document.getElementById('product-grid');
+            const emptyState = document.getElementById('empty-state');
+            document.getElementById('product-count').textContent = filtered.length;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+                grid.innerHTML = filtered.map(p => createProductCardHTML(p)).join('');
+            }
+        }
+
+        function filterBySeries(series) {
+            currentSeries = series;
+            document.querySelectorAll('.series-btn').forEach(btn => {
+                if (btn.dataset.series === series) {
+                    btn.className = "series-btn active shrink-0 px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold border border-cps-red bg-cps-lightred text-cps-red transition cursor-pointer";
+                } else {
+                    btn.className = "series-btn shrink-0 px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-gray-200 bg-gray-50 text-gray-700 hover:border-cps-red hover:text-cps-red transition cursor-pointer";
+                }
+            });
+            applyFilters();
+        }
+
+        function setSort(sortType) {
+            currentSort = sortType;
+            document.querySelectorAll('.sort-btn').forEach(btn => {
+                if (btn.dataset.sort === sortType) {
+                    btn.className = "sort-btn active shrink-0 text-xs px-3 py-1.5 rounded-lg border border-cps-red bg-cps-lightred text-cps-red font-semibold cursor-pointer transition";
+                } else {
+                    btn.className = "sort-btn shrink-0 text-xs px-3 py-1.5 rounded-lg border border-gray-200 bg-gray-50 text-gray-700 hover:border-cps-red font-medium cursor-pointer transition";
+                }
+            });
+            applyFilters();
+        }
+
+        function handleSearch(val) {
+            currentSearch = val.trim();
+            document.getElementById('clear-search').classList.toggle('hidden', currentSearch.length === 0);
+            applyFilters();
+        }
+
+        function clearSearch() {
+            document.getElementById('search-input').value = '';
+            handleSearch('');
+        }
+
+        function resetFilters() {
+            currentSeries = 'ALL';
+            currentSearch = '';
+            currentSort = 'popular';
+            document.getElementById('search-input').value = '';
+            document.getElementById('clear-search').classList.add('hidden');
+            document.getElementById('filter-storage').value = 'ALL';
+            document.getElementById('filter-price').value = 'ALL';
+            filterBySeries('ALL');
+            setSort('popular');
+        }
+
+        // ==================== CHI TIẾT SẢN PHẨM & GIỎ HÀNG & ĐẶT HÀNG ====================
+        let selectedModalColor = '';
+
+        function getYouTubeEmbedUrl(url) {
+            if (!url) return '';
+            const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=|shorts\/)([^#&?]*).*/;
+            const match = url.match(regExp);
+            return (match && match[2].length === 11) ? `https://www.youtube.com/embed/${match[2]}` : '';
+        }
+
+        function setModalPreviewImage(imgUrl, thumbBtn) {
+            const box = document.getElementById('modal-artwork-box');
+            box.innerHTML = `<img src="${imgUrl}" alt="Ảnh sản phẩm" class="max-h-56 sm:max-h-64 w-auto mx-auto object-contain rounded-xl transition-all duration-200">`;
+            document.querySelectorAll('.modal-thumb-btn').forEach(btn => {
+                btn.classList.remove('border-cps-red', 'ring-2', 'ring-cps-red/30');
+                btn.classList.add('border-gray-200');
+            });
+            if (thumbBtn) {
+                thumbBtn.classList.remove('border-gray-200');
+                thumbBtn.classList.add('border-cps-red', 'ring-2', 'ring-cps-red/30');
+            }
+        }
+
+        function toggleProductDescription() {
+            const descBox = document.getElementById('modal-desc-content');
+            const btn = document.getElementById('modal-desc-toggle-btn');
+            if (descBox.classList.contains('max-h-44')) {
+                descBox.classList.remove('max-h-44', 'overflow-hidden');
+                btn.innerHTML = `Thu gọn bài viết <i class="fa-solid fa-chevron-up ml-1"></i>`;
+            } else {
+                descBox.classList.add('max-h-44', 'overflow-hidden');
+                btn.innerHTML = `Xem thêm bài đánh giá <i class="fa-solid fa-chevron-down ml-1"></i>`;
+            }
+        }
+
+        function openProductModal(productId) {
+            const product = productsData.find(p => p.id === productId);
+            if (!product) return;
+            const colors = product.colors && product.colors.length > 0 ? product.colors : [{ name: "Tiêu chuẩn", hex: "#333", bodyGrad: "from-gray-700 to-gray-900" }];
+            selectedModalColor = colors[0].name;
+
+            const allImages = [];
+            if (product.image) allImages.push(product.image);
+            if (Array.isArray(product.gallery)) {
+                product.gallery.forEach(img => { if (img && !allImages.includes(img)) allImages.push(img); });
+            }
+
+            const embedVideo = getYouTubeEmbedUrl(product.videoUrl);
+            const descText = product.description || `Sản phẩm ${product.name} chính hãng Apple Việt Nam (mã VN/A), nguyên seal mới 100%, bảo hành 12 tháng tại các trung tâm bảo hành ủy quyền Apple trên toàn quốc.`;
+
+            document.getElementById('modal-title').textContent = product.name;
+            document.getElementById('modal-body').innerHTML = `
+                <!-- Phần 1: Cột Trái (Thư viện ảnh) & Cột Phải (Giá, Màu sắc, Mua hàng) -->
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-6">
+                    <div class="md:col-span-6 space-y-3">
+                        <div id="modal-artwork-box" class="bg-gray-50 rounded-2xl p-5 sm:p-6 border border-gray-200 flex items-center justify-center min-h-[220px] sm:min-h-[250px]">
+                            ${generatePhoneArtwork(product, colors[0], "w-36 h-48 sm:w-40 sm:h-52")}
+                        </div>
+
+                        ${allImages.length > 0 ? `
+                        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
+                            ${allImages.map((imgUrl, i) => `
+                                <button type="button" onclick="setModalPreviewImage('${imgUrl}', this)" class="modal-thumb-btn w-12 h-12 sm:w-14 sm:h-14 rounded-xl border ${i === 0 ? 'border-cps-red ring-2 ring-cps-red/30' : 'border-gray-200'} bg-white p-1 shrink-0 overflow-hidden cursor-pointer">
+                                    <img src="${imgUrl}" class="w-full h-full object-contain">
+                                </button>
+                            `).join('')}
+                        </div>` : ''}
+                    </div>
+
+                    <div class="md:col-span-6 space-y-4">
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2 mb-1">
+                                <span class="bg-cps-lightred text-cps-red text-[11px] font-bold px-2 py-0.5 rounded">Chính hãng VN/A</span>
+                                <span class="bg-blue-50 text-blue-600 text-[11px] font-bold px-2 py-0.5 rounded">Trả góp 0%</span>
+                            </div>
+                            <div class="flex items-baseline gap-2.5 mt-1">
+                                <span class="text-2xl sm:text-3xl font-black text-cps-red">${formatVND(product.price)}</span>
+                                ${product.oldPrice > product.price ? `<span class="text-gray-400 line-through text-sm">${formatVND(product.oldPrice)}</span>` : ''}
+                            </div>
+                            <div class="text-xs text-gray-500 mt-1">Đã bao gồm thuế VAT • Bảo hành 12 tháng Apple Việt Nam</div>
+                        </div>
+
+                        <div>
+                            <div class="text-xs font-bold text-gray-800 mb-2">Chọn màu sắc: <span id="modal-color-name" class="text-cps-red">${selectedModalColor}</span></div>
+                            <div class="grid grid-cols-2 gap-2">
+                                ${colors.map((c, index) => `
+                                    <button type="button" onclick="selectModalColor(${product.id}, '${c.name}', this)" class="modal-color-btn flex items-center gap-2 p-2.5 rounded-xl border text-xs font-semibold transition cursor-pointer ${index === 0 ? 'border-cps-red bg-cps-lightred text-cps-red' : 'border-gray-200 text-gray-700'}">
+                                        <span class="w-5 h-5 rounded-full border border-gray-300 shrink-0" style="background-color: ${c.hex}"></span>
+                                        <span class="truncate">${c.name}</span>
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <div class="border border-red-200 rounded-xl overflow-hidden">
+                            <div class="bg-cps-lightred text-cps-red font-bold text-xs px-3.5 py-2"><i class="fa-solid fa-gift mr-1"></i> ƯU ĐÃI & KHUYẾN MÃI ĐẶC QUYỀN</div>
+                            <div class="p-3.5 text-xs text-gray-700 space-y-1.5">
+                                <div class="flex items-start gap-2"><i class="fa-solid fa-circle-check text-green-600 mt-0.5"></i><span>${product.promoText}</span></div>
+                                <div class="flex items-start gap-2"><i class="fa-solid fa-circle-check text-green-600 mt-0.5"></i><span>Giảm thêm tới 1% cho thành viên Smember</span></div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-12 gap-2.5 pt-1">
+                            <button type="button" onclick="addToCart(${product.id}, selectedModalColor); closeModal('product-modal'); toggleCartDrawer();" class="col-span-8 bg-cps-red hover:bg-cps-darkred text-white rounded-xl py-3 px-4 text-center shadow-lg transition cursor-pointer">
+                                <div class="font-extrabold text-sm uppercase">MUA NGAY</div>
+                                <div class="text-[10px] opacity-90">Giao tận nơi hoặc nhận tại shop</div>
+                            </button>
+                            <button type="button" onclick="addToCart(${product.id}, selectedModalColor); closeModal('product-modal');" class="col-span-4 border-2 border-cps-red text-cps-red hover:bg-cps-lightred rounded-xl py-2 px-2 flex flex-col items-center justify-center transition cursor-pointer">
+                                <i class="fa-solid fa-cart-plus text-base"></i>
+                                <span class="text-[10px] font-bold mt-0.5">Thêm giỏ</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Phần 2: Video Review & Thông số kỹ thuật chi tiết -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 pt-4 border-t border-gray-100">
+                    <div class="${embedVideo || descText ? 'lg:col-span-7' : 'lg:col-span-12'} space-y-5">
+                        ${embedVideo ? `
+                        <div class="space-y-2">
+                            <h4 class="font-extrabold text-sm sm:text-base text-gray-900 flex items-center gap-2">
+                                <i class="fa-brands fa-youtube text-red-600 text-lg"></i> Video đánh giá & Trên tay thực tế
+                            </h4>
+                            <div class="aspect-video w-full rounded-xl overflow-hidden shadow-sm border border-gray-200 bg-black">
+                                <iframe src="${embedVideo}" class="w-full h-full" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                            </div>
+                        </div>` : ''}
+
+                        <div class="bg-gray-50/70 rounded-2xl p-4 sm:p-5 border border-gray-200/80 space-y-3">
+                            <h4 class="font-extrabold text-sm sm:text-base text-gray-900 flex items-center gap-2">
+                                <i class="fa-solid fa-newspaper text-cps-red"></i> Đặc điểm nổi bật & Đánh giá chi tiết
+                            </h4>
+                            <div id="modal-desc-content" class="text-xs sm:text-sm text-gray-700 leading-relaxed whitespace-pre-line max-h-44 overflow-hidden transition-all">
+                                ${descText}
+                            </div>
+                            <div class="text-center pt-1">
+                                <button type="button" id="modal-desc-toggle-btn" onclick="toggleProductDescription()" class="inline-flex items-center justify-center px-5 py-1.5 rounded-lg border border-gray-300 bg-white hover:border-cps-red hover:text-cps-red text-xs font-bold text-gray-700 shadow-2xs transition cursor-pointer">
+                                    Xem thêm bài đánh giá <i class="fa-solid fa-chevron-down ml-1"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-5">
+                        <div class="bg-white rounded-2xl p-4 border border-gray-200 shadow-2xs space-y-2.5">
+                            <h4 class="font-extrabold text-sm sm:text-base text-gray-900 flex items-center gap-2 pb-1 border-b">
+                                <i class="fa-solid fa-microchip text-cps-red"></i> Thông số kỹ thuật
+                            </h4>
+                            <div class="text-xs divide-y divide-gray-100">
+                                <div class="flex justify-between py-2 gap-3"><span class="text-gray-500 shrink-0">Kích thước màn hình:</span><span class="font-semibold text-gray-900 text-right">${product.specs?.screen || '6.1 inch'}</span></div>
+                                <div class="flex justify-between py-2 gap-3"><span class="text-gray-500 shrink-0">Chipset xử lý:</span><span class="font-semibold text-gray-900 text-right">${product.specs?.chip || 'Apple Silicon'}</span></div>
+                                <div class="flex justify-between py-2 gap-3"><span class="text-gray-500 shrink-0">Dung lượng RAM:</span><span class="font-semibold text-gray-900 text-right">${product.specs?.ram || '8GB'}</span></div>
+                                <div class="flex justify-between py-2 gap-3"><span class="text-gray-500 shrink-0">Bộ nhớ trong:</span><span class="font-semibold text-gray-900 text-right">${product.storage}</span></div>
+                                <div class="flex justify-between py-2 gap-3"><span class="text-gray-500 shrink-0">Camera sau:</span><span class="font-semibold text-gray-900 text-right">${product.specs?.camera || '48MP'}</span></div>
+                                <div class="flex justify-between py-2 gap-3"><span class="text-gray-500 shrink-0">Pin & Sạc:</span><span class="font-semibold text-gray-900 text-right">${product.specs?.battery || 'Hỗ trợ sạc nhanh 20W'}</span></div>
+                                <div class="flex justify-between py-2 gap-3"><span class="text-gray-500 shrink-0">Tình trạng:</span><span class="font-semibold text-emerald-600 text-right">Mới 100% nguyên seal VN/A</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            openModal('product-modal');
+        }
+
+        function selectModalColor(productId, colorName, btnEl) {
+            selectedModalColor = colorName;
+            document.getElementById('modal-color-name').textContent = colorName;
+            document.querySelectorAll('.modal-color-btn').forEach(b => {
+                b.className = "modal-color-btn flex items-center gap-2 p-2.5 rounded-xl border text-xs font-semibold transition cursor-pointer border-gray-200 text-gray-700";
+            });
+            btnEl.className = "modal-color-btn flex items-center gap-2 p-2.5 rounded-xl border text-xs font-semibold transition cursor-pointer border-cps-red bg-cps-lightred text-cps-red";
+            const product = productsData.find(p => p.id === productId);
+            const colorObj = product.colors?.find(c => c.name === colorName);
+            document.getElementById('modal-artwork-box').innerHTML = generatePhoneArtwork(product, colorObj, "w-36 h-48");
+        }
+
+        function addToCart(productId, colorName) {
+            const product = productsData.find(p => p.id === productId);
+            if (!product) return;
+            const existing = cart.find(item => item.product.id === productId && item.color === colorName);
+            if (existing) existing.qty += 1;
+            else cart.push({ product, color: colorName, qty: 1 });
+            updateCartUI();
+            showToast(`Đã thêm ${product.name} vào giỏ!`);
+        }
+
+        function updateCartQty(index, delta) {
+            cart[index].qty += delta;
+            if (cart[index].qty <= 0) cart.splice(index, 1);
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+            document.getElementById('cart-badge').textContent = totalQty;
+            const container = document.getElementById('cart-items-container');
+            const footer = document.getElementById('cart-footer');
+
+            if (cart.length === 0) {
+                footer.classList.add('hidden');
+                container.innerHTML = `<div class="text-center py-12 text-gray-400 text-xs">Giỏ hàng của bạn đang trống</div>`;
+                return;
+            }
+
+            footer.classList.remove('hidden');
+            let totalPrice = 0;
+            container.innerHTML = cart.map((item, idx) => {
+                totalPrice += item.product.price * item.qty;
+                return `
+                    <div class="bg-white p-3 rounded-xl border border-gray-200 flex gap-3">
+                        <div class="shrink-0">${generatePhoneArtwork(item.product, null, "w-12 h-16")}</div>
+                        <div class="flex-1">
+                            <h4 class="text-xs font-bold text-gray-800 line-clamp-2">${item.product.name}</h4>
+                            <span class="text-[11px] text-gray-500">Màu: ${item.color}</span>
+                            <div class="flex items-center justify-between mt-2">
+                                <span class="text-sm font-extrabold text-cps-red">${formatVND(item.product.price)}</span>
+                                <div class="flex items-center border rounded-lg">
+                                    <button onclick="updateCartQty(${idx}, -1)" class="px-2 py-0.5 text-xs font-bold">-</button>
+                                    <span class="px-2 text-xs font-bold">${item.qty}</span>
+                                    <button onclick="updateCartQty(${idx}, 1)" class="px-2 py-0.5 text-xs font-bold">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            document.getElementById('cart-total-price').textContent = formatVND(totalPrice);
+        }
+
+        function toggleCartDrawer() {
+            const drawer = document.getElementById('cart-drawer');
+            const overlay = document.getElementById('cart-drawer-overlay');
+            drawer.classList.toggle('translate-x-full');
+            overlay.classList.toggle('hidden');
+        }
+
+        function openCheckoutModal() {
+            toggleCartDrawer();
+            toggleVietQRPreview();
+            openModal('checkout-modal');
+        }
+
+        function toggleVietQRPreview() {
+            const method = document.getElementById('order-payment').value;
+            const qrBox = document.getElementById('vietqr-box');
+            if (method === 'VIETQR') {
+                const total = cart.reduce((sum, item) => sum + item.product.price * item.qty, 0);
+                const bankId = siteSettings.bankId || 'MB';
+                const bankAcc = siteSettings.bankAcc || '0901234567';
+                const owner = encodeURIComponent(siteSettings.bankOwner || 'CELLPHONES');
+                document.getElementById('vietqr-img').src = `https://img.vietqr.io/image/${bankId}-${bankAcc}-compact2.png?amount=${total}&addInfo=THANHTOAN%20IPHONE&accountName=${owner}`;
+                qrBox.classList.remove('hidden');
+            } else {
+                qrBox.classList.add('hidden');
+            }
+        }
+
+        async function submitOrder(e) {
+            e.preventDefault();
+            const orderCode = 'CPS' + Math.floor(100000 + Math.random() * 900000);
+            const totalAmount = cart.reduce((sum, item) => sum + item.product.price * item.qty, 0);
+            
+            const newOrder = {
+                order_code: orderCode,
+                customer_name: document.getElementById('order-name').value.trim(),
+                customer_phone: document.getElementById('order-phone').value.trim(),
+                customer_address: document.getElementById('order-address').value.trim(),
+                payment_method: document.getElementById('order-payment').value,
+                items: cart.map(c => ({ name: c.product.name, color: c.color, qty: c.qty, price: c.product.price })),
+                total_amount: totalAmount,
+                status: 'pending',
+                created_at: new Date().toISOString()
+            };
+
+            if (isCloudMode && supabaseClient) {
+                const { error } = await supabaseClient.from('orders').insert([newOrder]);
+                if (error) {
+                    showToast('Lỗi gửi đơn lên Cloud: ' + error.message);
+                    return;
+                }
+            } else {
+                newOrder.id = Date.now();
+                ordersData.unshift(newOrder);
+                localStorage.setItem('cps_demo_orders', JSON.stringify(ordersData));
+            }
+
+            closeModal('checkout-modal');
+            cart = [];
+            updateCartUI();
+            showToast(`Đặt hàng thành công! Mã đơn của bạn là: ${orderCode}`);
+        }
+        function openOrderLookupModal() {
+            openModal('order-lookup-modal');
+        }
+
+        async function searchCustomerOrders() {
+            const orderCode = document.getElementById('lookup-input').value.trim().toUpperCase();
+            const phone = document.getElementById('lookup-phone').value.trim();
+            if (!orderCode || !phone) {
+                showToast('Vui lòng nhập cả mã đơn hàng và số điện thoại.');
+                return;
+            }
+
+            let matched = [];
+            if (isCloudMode && supabaseClient) {
+                const { data, error } = await supabaseClient.rpc('lookup_customer_order', {
+                    p_order_code: orderCode,
+                    p_customer_phone: phone
+                });
+                if (error) {
+                    console.error('Lỗi tra cứu đơn:', error);
+                    showToast('Không thể tra cứu đơn hàng lúc này.');
+                    return;
+                }
+                matched = Array.isArray(data) ? data : (data ? [data] : []);
+            } else {
+                matched = ordersData.filter(o =>
+                    (o.order_code || '').toUpperCase() === orderCode &&
+                    (o.customer_phone || '') === phone
+                );
+            }
+
+            const resBox = document.getElementById('lookup-results');
+            if (matched.length === 0) {
+                resBox.innerHTML = `<p class="text-center text-red-500 py-4 font-semibold">Không tìm thấy đơn hàng nào khớp với "${keyword}".</p>`;
+                return;
+            }
+
+            const statusMap = {
+                pending: { text: 'Chờ xác nhận', cls: 'bg-amber-100 text-amber-800' },
+                confirmed: { text: 'Đã xác nhận', cls: 'bg-blue-100 text-blue-800' },
+                shipping: { text: 'Đang giao hàng', cls: 'bg-purple-100 text-purple-800' },
+                completed: { text: 'Giao thành công', cls: 'bg-emerald-100 text-emerald-800' },
+                cancelled: { text: 'Đã hủy', cls: 'bg-red-100 text-red-800' }
+            };
+
+            resBox.innerHTML = matched.map(o => {
+                const st = statusMap[o.status] || statusMap.pending;
+                return `
+                    <div class="p-3 border rounded-xl bg-gray-50 space-y-1.5">
+                        <div class="flex justify-between items-center">
+                            <span class="font-extrabold text-gray-900">Mã đơn: ${o.order_code}</span>
+                            <span class="px-2 py-0.5 rounded font-bold text-[11px] ${st.cls}">${st.text}</span>
+                        </div>
+                        ${o.customer_name ? `<div class="text-gray-600">Khách hàng: <strong>${o.customer_name}</strong> - ${o.customer_phone || ''}</div>` : ''}
+                        <div class="text-gray-700">${(o.items || []).map(i => `• ${i.name} ${i.color ? `(${i.color})` : ''} x${i.qty}`).join('<br>')}</div>
+                        <div class="font-bold text-cps-red pt-1 border-t">Tổng thanh toán: ${formatVND(o.total_amount)} (${o.payment_method})</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openArticleReader(id) {
+            const art = articlesData.find(a => a.id === id);
+            if (!art) return;
+            document.getElementById('reader-title').textContent = art.title;
+            const img = document.getElementById('reader-img');
+            if (art.image) {
+                img.src = art.image;
+                img.classList.remove('hidden');
+            } else {
+                img.classList.add('hidden');
+            }
+            document.getElementById('reader-content').textContent = art.content;
+            openModal('article-reader-modal');
+        }
+
+        function openPolicyReader(idx) {
+            const policies = Array.isArray(siteSettings.policies) ? siteSettings.policies : DEFAULT_SETTINGS.policies;
+            const pol = policies[idx];
+            if (!pol) return;
+            document.getElementById('reader-title').textContent = pol.title;
+            document.getElementById('reader-img').classList.add('hidden');
+            document.getElementById('reader-content').textContent = pol.content || 'Đang cập nhật nội dung chi tiết chính sách.';
+            openModal('article-reader-modal');
+        }
+
+        // ==================== HỆ THỐNG ĐĂNG NHẬP & QUẢN TRỊ ADMIN ====================
+        function openAdminGate() {
+            if (isAdminAuthenticated) {
+                switchToAdminView();
+            } else {
+                document.getElementById('admin-login-pass').value = '';
+                openModal('admin-login-modal');
+            }
+        }
+
+        async function handleAdminLogin(e) {
+            e.preventDefault();
+            const pass = document.getElementById('admin-login-pass').value;
+
+            if (!isCloudMode || !supabaseClient) {
+                showToast('Máy chủ chưa kết nối. Không thể đăng nhập quản trị.');
+                return;
+            }
+            const email = document.getElementById('admin-login-email').value.trim();
+            const { error: loginError } = await supabaseClient.auth.signInWithPassword({ email, password: pass });
+            if (loginError) {
+                showToast('Đăng nhập thất bại: ' + loginError.message);
+                return;
+            }
+            const { data: isStoreAdmin, error: roleError } = await supabaseClient.rpc('is_store_admin');
+            if (roleError || isStoreAdmin !== true) {
+                await supabaseClient.auth.signOut();
+                isAdminAuthenticated = false;
+                showToast('Tài khoản này chưa được cấp quyền quản trị cửa hàng.');
+                return;
+            }
+            isAdminAuthenticated = true;
+
+            closeModal('admin-login-modal');
+            switchToAdminView();
+            showToast('Đăng nhập trang Quản trị thành công!');
+        }
+
+        function switchToAdminView() {
+            document.getElementById('storefront-view').classList.add('hidden');
+            document.getElementById('admin-view').classList.remove('hidden');
+            loadAllData();
+        }
+
+        function switchToStorefront() {
+            document.getElementById('admin-view').classList.add('hidden');
+            document.getElementById('storefront-view').classList.remove('hidden');
+            renderStorefront();
+        }
+
+        async function logoutAdmin() {
+            if (isCloudMode && supabaseClient) {
+                await supabaseClient.auth.signOut();
+            }
+            isAdminAuthenticated = false;
+            switchToStorefront();
+            showToast('Đã đăng xuất khỏi quyền Quản trị.');
+        }
+
+        function switchAdminTab(tabName) {
+            document.querySelectorAll('.admin-tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`admin-tab-${tabName}`).classList.remove('hidden');
+
+            document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+                btn.className = "admin-tab-btn px-4 py-2 rounded-lg text-gray-600 hover:bg-gray-100 cursor-pointer shrink-0";
+            });
+            document.getElementById(`tab-btn-${tabName}`).className = "admin-tab-btn px-4 py-2 rounded-lg bg-cps-red text-white cursor-pointer shrink-0";
+        }
+
+        function renderAdminDashboard() {
+            // 1. Thống kê & Bảng Đơn hàng
+            document.getElementById('admin-order-count').textContent = ordersData.length;
+            document.getElementById('admin-product-count').textContent = productsData.length;
+
+            document.getElementById('stat-total-orders').textContent = ordersData.length;
+            document.getElementById('stat-pending-orders').textContent = ordersData.filter(o => o.status === 'pending').length;
+            document.getElementById('stat-completed-orders').textContent = ordersData.filter(o => o.status === 'completed').length;
+            const totalRev = ordersData.filter(o => o.status !== 'cancelled').reduce((s, o) => s + Number(o.total_amount || 0), 0);
+            document.getElementById('stat-revenue').textContent = formatVND(totalRev);
+
+            const ordTbody = document.getElementById('admin-orders-tbody');
+            if (ordersData.length === 0) {
+                ordTbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-gray-400">Chưa có đơn hàng nào. Hãy thử đặt 1 đơn ở trang bán hàng!</td></tr>`;
+            } else {
+                ordTbody.innerHTML = ordersData.map(o => `
+                    <tr class="hover:bg-gray-50">
+                        <td class="p-3 font-bold text-gray-900">${o.order_code}<br><span class="text-[10px] font-normal text-gray-400">${new Date(o.created_at).toLocaleString('vi-VN')}</span></td>
+                        <td class="p-3"><strong>${o.customer_name}</strong><br>${o.customer_phone}<br><span class="text-gray-500">${o.customer_address}</span></td>
+                        <td class="p-3">${(o.items || []).map(i => `<div>• ${i.name} (${i.color}) <strong>x${i.qty}</strong></div>`).join('')}</td>
+                        <td class="p-3 font-extrabold text-cps-red">${formatVND(o.total_amount)}<br><span class="text-[10px] text-gray-500 font-semibold">${o.payment_method}</span></td>
+                        <td class="p-3">
+                            <select onchange="updateOrderStatus(${o.id}, this.value)" class="border rounded-lg px-2 py-1 text-xs font-semibold bg-white">
+                                <option value="pending" ${o.status === 'pending' ? 'selected' : ''}>Chờ xác nhận</option>
+                                <option value="confirmed" ${o.status === 'confirmed' ? 'selected' : ''}>Đã xác nhận</option>
+                                <option value="shipping" ${o.status === 'shipping' ? 'selected' : ''}>Đang giao hàng</option>
+                                <option value="completed" ${o.status === 'completed' ? 'selected' : ''}>Hoàn thành</option>
+                                <option value="cancelled" ${o.status === 'cancelled' ? 'selected' : ''}>Đã hủy</option>
+                            </select>
+                        </td>
+                        <td class="p-3 text-right">
+                            <button onclick="deleteOrder(${o.id})" class="text-red-500 hover:bg-red-50 p-1.5 rounded cursor-pointer" title="Xóa đơn"><i class="fa-solid fa-trash"></i></button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+
+            // 2. Bảng Sản phẩm
+            const prodTbody = document.getElementById('admin-products-tbody');
+            prodTbody.innerHTML = productsData.map(p => `
+                <tr class="hover:bg-gray-50">
+                    <td class="p-3">
+                        ${p.image ? `<img src="${p.image}" class="w-10 h-12 object-contain rounded">` : `<div class="w-10 h-12 bg-gray-100 rounded flex items-center justify-center text-gray-400"><i class="fa-brands fa-apple"></i></div>`}
+                    </td>
+                    <td class="p-3 font-bold text-gray-900">${p.name}</td>
+                    <td class="p-3">${p.series} • ${p.storage}</td>
+                    <td class="p-3"><strong class="text-cps-red">${formatVND(p.price)}</strong><br><span class="line-through text-gray-400">${formatVND(p.oldPrice)}</span></td>
+                    <td class="p-3">${p.hotsale ? '<span class="bg-red-100 text-cps-red font-bold px-2 py-0.5 rounded">Hotsale</span>' : '-'}</td>
+                    <td class="p-3 text-right space-x-1">
+                        <button onclick="openAdminProductForm(${p.id})" class="bg-blue-50 text-blue-600 hover:bg-blue-100 px-2.5 py-1.5 rounded font-semibold cursor-pointer"><i class="fa-solid fa-pen"></i> Sửa</button>
+                        <button onclick="deleteAdminProduct(${p.id})" class="bg-red-50 text-red-600 hover:bg-red-100 px-2.5 py-1.5 rounded font-semibold cursor-pointer"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+
+            // 3. Lưới Banners
+            const banGrid = document.getElementById('admin-banners-grid');
+            banGrid.innerHTML = bannersData.map(b => `
+                <div class="bg-white p-4 rounded-xl border border-gray-200 flex flex-col justify-between space-y-3">
+                    <div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded ${b.type === 'main' ? 'bg-blue-100 text-blue-700' : 'bg-amber-100 text-amber-700'}">
+                                ${b.type === 'main' ? 'Slider Chính' : 'Banner Phụ'}
+                            </span>
+                            <span class="text-xs text-gray-400">Lọc: ${b.series}</span>
+                        </div>
+                        <h4 class="font-bold text-sm text-gray-900 mt-2">${b.title}</h4>
+                        <p class="text-xs text-gray-500 mt-1">${b.subtitle}</p>
+                    </div>
+                    <div class="flex justify-end gap-2 pt-2 border-t">
+                        <button onclick="openAdminBannerForm(${b.id})" class="text-xs bg-gray-100 hover:bg-gray-200 px-3 py-1.5 rounded-lg font-semibold cursor-pointer">Chỉnh sửa</button>
+                        <button onclick="deleteAdminBanner(${b.id})" class="text-xs bg-red-50 text-red-600 hover:bg-red-100 px-3 py-1.5 rounded-lg font-semibold cursor-pointer">Xóa</button>
+                    </div>
+                </div>
+            `).join('');
+
+            // 4. Lưới Bài viết
+            const artGrid = document.getElementById('admin-articles-grid');
+            artGrid.innerHTML = articlesData.map(a => `
+                <div class="bg-white p-4 rounded-xl border border-gray-200 flex justify-between gap-3">
+                    <div class="space-y-1">
+                        <h4 class="font-bold text-sm text-gray-900">${a.title}</h4>
+                        <p class="text-xs text-gray-500 line-clamp-2">${a.summary}</p>
+                    </div>
+                    <div class="flex flex-col gap-1.5 shrink-0">
+                        <button onclick="openAdminArticleForm(${a.id})" class="text-xs bg-blue-50 text-blue-600 px-3 py-1.5 rounded-lg font-semibold cursor-pointer">Sửa</button>
+                        <button onclick="deleteAdminArticle(${a.id})" class="text-xs bg-red-50 text-red-600 px-3 py-1.5 rounded-lg font-semibold cursor-pointer">Xóa</button>
+                    </div>
+                </div>
+            `).join('');
+
+            // 5. Điền Form Cài đặt
+            document.getElementById('set-brand-name').value = siteSettings.brandName || '';
+            document.getElementById('set-logo-url').value = siteSettings.logoUrl || '';
+            document.getElementById('set-hotline').value = siteSettings.hotline || '';
+            document.getElementById('set-address').value = siteSettings.address || '';
+            document.getElementById('set-topbar').value = siteSettings.topbarText || '';
+            document.getElementById('set-hotline-buy').value = siteSettings.hotlineBuyText || '';
+            document.getElementById('set-hotline-complaint').value = siteSettings.hotlineComplaintText || '';
+            document.getElementById('set-hotline-warranty').value = siteSettings.hotlineWarrantyText || '';
+            document.getElementById('set-social-youtube').value = siteSettings.socialYoutube || '';
+            document.getElementById('set-social-facebook').value = siteSettings.socialFacebook || '';
+            document.getElementById('set-social-tiktok').value = siteSettings.socialTiktok || '';
+            document.getElementById('set-copyright').value = siteSettings.copyrightText || '';
+            renderAdminPoliciesList();
+            document.getElementById('set-bank-id').value = siteSettings.bankId || '';
+            document.getElementById('set-bank-acc').value = siteSettings.bankAcc || '';
+            document.getElementById('set-bank-owner').value = siteSettings.bankOwner || '';
+            document.getElementById('set-seo-title').value = siteSettings.seoTitle || '';
+            document.getElementById('set-seo-desc').value = siteSettings.seoDesc || '';
+        }
+
+        function renderAdminPoliciesList() {
+            const listEl = document.getElementById('admin-policies-list');
+            const policies = Array.isArray(siteSettings.policies) ? siteSettings.policies : DEFAULT_SETTINGS.policies;
+            listEl.innerHTML = policies.map((pol, idx) => `
+                <div class="policy-item-row p-3 bg-gray-50 border border-gray-200 rounded-xl space-y-2">
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input type="text" class="pol-title flex-1 border rounded-lg px-2.5 py-1.5 bg-white font-semibold" value="${pol.title.replace(/"/g, '&quot;')}" placeholder="Tên chính sách (VD: Chính sách bảo hành)">
+                        <input type="text" class="pol-url flex-1 border rounded-lg px-2.5 py-1.5 bg-white" value="${(pol.url || '').replace(/"/g, '&quot;')}" placeholder="Link ngoài (Để trống nếu nhập nội dung bên dưới)">
+                        <button type="button" onclick="this.closest('.policy-item-row').remove()" class="bg-red-50 text-red-600 hover:bg-red-100 px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 cursor-pointer">
+                            <i class="fa-solid fa-trash"></i> Xóa
+                        </button>
+                    </div>
+                    <textarea class="pol-content w-full border rounded-lg px-2.5 py-1.5 bg-white text-xs" rows="2" placeholder="Nội dung chi tiết chính sách (Hiển thị khi khách bấm vào)...">${pol.content || ''}</textarea>
+                </div>
+            `).join('');
+        }
+
+        function addPolicyRow() {
+            const listEl = document.getElementById('admin-policies-list');
+            const div = document.createElement('div');
+            div.className = "policy-item-row p-3 bg-gray-50 border border-gray-200 rounded-xl space-y-2";
+            div.innerHTML = `
+                <div class="flex flex-col sm:flex-row gap-2">
+                    <input type="text" class="pol-title flex-1 border rounded-lg px-2.5 py-1.5 bg-white font-semibold" placeholder="Tên chính sách mới">
+                    <input type="text" class="pol-url flex-1 border rounded-lg px-2.5 py-1.5 bg-white" placeholder="Link ngoài (Tùy chọn)">
+                    <button type="button" onclick="this.closest('.policy-item-row').remove()" class="bg-red-50 text-red-600 hover:bg-red-100 px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 cursor-pointer">
+                        <i class="fa-solid fa-trash"></i> Xóa
+                    </button>
+                </div>
+                <textarea class="pol-content w-full border rounded-lg px-2.5 py-1.5 bg-white text-xs" rows="2" placeholder="Nội dung chi tiết chính sách..."></textarea>
+            `;
+            listEl.appendChild(div);
+        }
+
+        // ==================== XỬ LÝ CRUD TRONG ADMIN ====================
+        async function updateOrderStatus(orderId, newStatus) {
+            if (isCloudMode && supabaseClient) {
+                await supabaseClient.from('orders').update({ status: newStatus }).eq('id', orderId);
+            } else {
+                const ord = ordersData.find(o => o.id === orderId);
+                if (ord) ord.status = newStatus;
+                localStorage.setItem('cps_demo_orders', JSON.stringify(ordersData));
+            }
+            renderAdminDashboard();
+            showToast('Đã cập nhật trạng thái đơn hàng!');
+        }
+
+        async function deleteOrder(orderId) {
+            if (isCloudMode && supabaseClient) {
+                await supabaseClient.from('orders').delete().eq('id', orderId);
+            } else {
+                ordersData = ordersData.filter(o => o.id !== orderId);
+                localStorage.setItem('cps_demo_orders', JSON.stringify(ordersData));
+            }
+            renderAdminDashboard();
+            showToast('Đã xóa đơn hàng!');
+        }
+
+        // Sản phẩm CRUD
+        function openAdminProductForm(id = null) {
+            if (id) {
+                const p = productsData.find(x => x.id === id);
+                document.getElementById('admin-prod-modal-title').textContent = "Chỉnh sửa sản phẩm";
+                document.getElementById('prod-id').value = p.id;
+                document.getElementById('prod-name').value = p.name;
+                document.getElementById('prod-series').value = p.series;
+                document.getElementById('prod-storage').value = p.storage;
+                document.getElementById('prod-price').value = p.price;
+                document.getElementById('prod-old-price').value = p.oldPrice;
+                document.getElementById('prod-image').value = p.image || '';
+                document.getElementById('prod-screen').value = p.specs?.screen || '6.1 inch';
+                document.getElementById('prod-chip').value = p.specs?.chip || 'Apple A18';
+                document.getElementById('prod-ram').value = p.specs?.ram || '8GB';
+                document.getElementById('prod-camera').value = p.specs?.camera || '48MP + 12MP';
+                document.getElementById('prod-battery').value = p.specs?.battery || '33 giờ xem video';
+                document.getElementById('prod-video').value = p.videoUrl || '';
+                document.getElementById('prod-gallery').value = Array.isArray(p.gallery) ? p.gallery.join('\n') : '';
+                document.getElementById('prod-description').value = p.description || '';
+                document.getElementById('prod-promo').value = p.promoText || '';
+                document.getElementById('prod-hotsale').checked = !!p.hotsale;
+            } else {
+                document.getElementById('admin-prod-modal-title').textContent = "Thêm iPhone mới";
+                document.getElementById('prod-id').value = '';
+                document.getElementById('prod-name').value = '';
+                document.getElementById('prod-price').value = '';
+                document.getElementById('prod-old-price').value = '';
+                document.getElementById('prod-image').value = '';
+                document.getElementById('prod-ram').value = '8GB';
+                document.getElementById('prod-camera').value = '48MP + 12MP';
+                document.getElementById('prod-battery').value = '33 giờ xem video';
+                document.getElementById('prod-video').value = '';
+                document.getElementById('prod-gallery').value = '';
+                document.getElementById('prod-description').value = '';
+                document.getElementById('prod-hotsale').checked = false;
+            }
+            openModal('admin-product-modal');
+        }
+
+        async function saveAdminProduct(e) {
+            e.preventDefault();
+            const idVal = document.getElementById('prod-id').value;
+            const galleryRaw = document.getElementById('prod-gallery').value.trim();
+            const galleryArr = galleryRaw ? galleryRaw.split('\n').map(u => u.trim()).filter(Boolean) : [];
+
+            const payload = {
+                name: document.getElementById('prod-name').value.trim(),
+                series: document.getElementById('prod-series').value,
+                storage: document.getElementById('prod-storage').value,
+                price: Number(document.getElementById('prod-price').value),
+                oldPrice: Number(document.getElementById('prod-old-price').value),
+                image: document.getElementById('prod-image').value.trim(),
+                videoUrl: document.getElementById('prod-video').value.trim(),
+                gallery: galleryArr,
+                description: document.getElementById('prod-description').value.trim(),
+                hotsale: document.getElementById('prod-hotsale').checked,
+                promoText: document.getElementById('prod-promo').value.trim(),
+                specs: {
+                    screen: document.getElementById('prod-screen').value.trim(),
+                    chip: document.getElementById('prod-chip').value.trim(),
+                    ram: document.getElementById('prod-ram').value.trim(),
+                    camera: document.getElementById('prod-camera').value.trim(),
+                    battery: document.getElementById('prod-battery').value.trim()
+                },
+                colors: DEFAULT_PRODUCTS[0].colors
+            };
+
+            if (isCloudMode && supabaseClient) {
+                if (idVal) await supabaseClient.from('products').update(payload).eq('id', Number(idVal));
+                else await supabaseClient.from('products').insert([payload]);
+                await loadAllData();
+            } else {
+                if (idVal) {
+                    const idx = productsData.findIndex(p => p.id === Number(idVal));
+                    if (idx !== -1) productsData[idx] = { ...productsData[idx], ...payload };
+                } else {
+                    payload.id = Date.now();
+                    productsData.unshift(payload);
+                }
+                localStorage.setItem('cps_demo_products', JSON.stringify(productsData));
+                renderAdminDashboard();
+            }
+
+            closeModal('admin-product-modal');
+            showToast('Đã lưu sản phẩm thành công!');
+        }
+
+        async function deleteAdminProduct(id) {
+            if (isCloudMode && supabaseClient) {
+                await supabaseClient.from('products').delete().eq('id', id);
+                await loadAllData();
+            } else {
+                productsData = productsData.filter(p => p.id !== id);
+                localStorage.setItem('cps_demo_products', JSON.stringify(productsData));
+                renderAdminDashboard();
+            }
+            showToast('Đã xóa sản phẩm!');
+        }
+
+        // Banner CRUD
+        function openAdminBannerForm(id = null) {
+            if (id) {
+                const b = bannersData.find(x => x.id === id);
+                document.getElementById('ban-id').value = b.id;
+                document.getElementById('ban-type').value = b.type;
+                document.getElementById('ban-badge').value = b.badge;
+                document.getElementById('ban-title').value = b.title;
+                document.getElementById('ban-subtitle').value = b.subtitle;
+                document.getElementById('ban-image').value = b.image || '';
+                document.getElementById('ban-series').value = b.series || 'ALL';
+            } else {
+                document.getElementById('ban-id').value = '';
+                document.getElementById('ban-badge').value = 'ƯU ĐÃI HOT';
+                document.getElementById('ban-title').value = '';
+                document.getElementById('ban-subtitle').value = '';
+                document.getElementById('ban-image').value = '';
+            }
+            openModal('admin-banner-modal');
+        }
+
+        async function saveAdminBanner(e) {
+            e.preventDefault();
+            const idVal = document.getElementById('ban-id').value;
+            const payload = {
+                type: document.getElementById('ban-type').value,
+                badge: document.getElementById('ban-badge').value.trim(),
+                title: document.getElementById('ban-title').value.trim(),
+                subtitle: document.getElementById('ban-subtitle').value.trim(),
+                image: document.getElementById('ban-image').value.trim(),
+                series: document.getElementById('ban-series').value
+            };
+
+            if (isCloudMode && supabaseClient) {
+                if (idVal) await supabaseClient.from('banners').update(payload).eq('id', Number(idVal));
+                else await supabaseClient.from('banners').insert([payload]);
+                await loadAllData();
+            } else {
+                if (idVal) {
+                    const idx = bannersData.findIndex(b => b.id === Number(idVal));
+                    if (idx !== -1) bannersData[idx] = { ...bannersData[idx], ...payload };
+                } else {
+                    payload.id = Date.now();
+                    bannersData.push(payload);
+                }
+                localStorage.setItem('cps_demo_banners', JSON.stringify(bannersData));
+                renderAdminDashboard();
+            }
+
+            closeModal('admin-banner-modal');
+            showToast('Đã lưu Banner!');
+        }
+
+        async function deleteAdminBanner(id) {
+            if (isCloudMode && supabaseClient) {
+                await supabaseClient.from('banners').delete().eq('id', id);
+                await loadAllData();
+            } else {
+                bannersData = bannersData.filter(b => b.id !== id);
+                localStorage.setItem('cps_demo_banners', JSON.stringify(bannersData));
+                renderAdminDashboard();
+            }
+            showToast('Đã xóa Banner!');
+        }
+
+        // Bài viết CRUD
+        function openAdminArticleForm(id = null) {
+            if (id) {
+                const a = articlesData.find(x => x.id === id);
+                document.getElementById('art-id').value = a.id;
+                document.getElementById('art-title').value = a.title;
+                document.getElementById('art-image').value = a.image || '';
+                document.getElementById('art-summary').value = a.summary;
+                document.getElementById('art-content').value = a.content;
+            } else {
+                document.getElementById('art-id').value = '';
+                document.getElementById('art-title').value = '';
+                document.getElementById('art-image').value = '';
+                document.getElementById('art-summary').value = '';
+                document.getElementById('art-content').value = '';
+            }
+            openModal('admin-article-modal');
+        }
+
+        async function saveAdminArticle(e) {
+            e.preventDefault();
+            const idVal = document.getElementById('art-id').value;
+            const payload = {
+                title: document.getElementById('art-title').value.trim(),
+                image: document.getElementById('art-image').value.trim(),
+                summary: document.getElementById('art-summary').value.trim(),
+                content: document.getElementById('art-content').value.trim()
+            };
+
+            if (isCloudMode && supabaseClient) {
+                if (idVal) await supabaseClient.from('articles').update(payload).eq('id', Number(idVal));
+                else await supabaseClient.from('articles').insert([payload]);
+                await loadAllData();
+            } else {
+                if (idVal) {
+                    const idx = articlesData.findIndex(a => a.id === Number(idVal));
+                    if (idx !== -1) articlesData[idx] = { ...articlesData[idx], ...payload };
+                } else {
+                    payload.id = Date.now();
+                    articlesData.unshift(payload);
+                }
+                localStorage.setItem('cps_demo_articles', JSON.stringify(articlesData));
+                renderAdminDashboard();
+            }
+
+            closeModal('admin-article-modal');
+            showToast('Đã lưu bài viết!');
+        }
+
+        async function deleteAdminArticle(id) {
+            if (isCloudMode && supabaseClient) {
+                await supabaseClient.from('articles').delete().eq('id', id);
+                await loadAllData();
+            } else {
+                articlesData = articlesData.filter(a => a.id !== id);
+                localStorage.setItem('cps_demo_articles', JSON.stringify(articlesData));
+                renderAdminDashboard();
+            }
+            showToast('Đã xóa bài viết!');
+        }
+
+        // Lưu Cài đặt toàn trang
+        async function saveSiteSettings(e) {
+            e.preventDefault();
+
+            const collectedPolicies = [];
+            document.querySelectorAll('.policy-item-row').forEach(row => {
+                const title = row.querySelector('.pol-title').value.trim();
+                const url = row.querySelector('.pol-url').value.trim();
+                const content = row.querySelector('.pol-content').value.trim();
+                if (title) {
+                    collectedPolicies.push({ title, url, content });
+                }
+            });
+
+            siteSettings = {
+                brandName: document.getElementById('set-brand-name').value.trim() || 'cellphoneS',
+                logoUrl: document.getElementById('set-logo-url').value.trim(),
+                hotline: document.getElementById('set-hotline').value.trim(),
+                hotlineBuyText: document.getElementById('set-hotline-buy').value.trim(),
+                hotlineComplaintText: document.getElementById('set-hotline-complaint').value.trim(),
+                hotlineWarrantyText: document.getElementById('set-hotline-warranty').value.trim(),
+                socialYoutube: document.getElementById('set-social-youtube').value.trim(),
+                socialFacebook: document.getElementById('set-social-facebook').value.trim(),
+                socialTiktok: document.getElementById('set-social-tiktok').value.trim(),
+                copyrightText: document.getElementById('set-copyright').value.trim(),
+                policies: collectedPolicies,
+                address: document.getElementById('set-address').value.trim(),
+                topbarText: document.getElementById('set-topbar').value.trim(),
+                bankId: document.getElementById('set-bank-id').value.trim(),
+                bankAcc: document.getElementById('set-bank-acc').value.trim(),
+                bankOwner: document.getElementById('set-bank-owner').value.trim(),
+                seoTitle: document.getElementById('set-seo-title').value.trim(),
+                seoDesc: document.getElementById('set-seo-desc').value.trim()
+            };
+
+            if (isCloudMode && supabaseClient) {
+                await supabaseClient.from('site_settings').upsert({ id: 1, data: siteSettings });
+            } else {
+                localStorage.setItem('cps_demo_settings', JSON.stringify(siteSettings));
+            }
+            renderStorefront();
+            showToast('Đã lưu toàn bộ cài đặt giao diện, chính sách & mạng xã hội!');
+        }
+
+        // Upload hình ảnh lên Supabase Storage
+        async function handleGalleryImageUpload(fileInput) {
+            const file = fileInput.files[0];
+            if (!file) return;
+            const textarea = document.getElementById('prod-gallery');
+
+            if (isCloudMode && supabaseClient) {
+                showToast('Đang tải ảnh thư viện lên Supabase Cloud...');
+                const fileName = `${Date.now()}_${file.name.replace(/[^a-zA-Z0-9.]/g, '')}`;
+                const { error } = await supabaseClient.storage.from('images').upload(fileName, file);
+                if (error) {
+                    showToast('Lỗi upload ảnh: ' + error.message);
+                    return;
+                }
+                const { data: publicUrlData } = supabaseClient.storage.from('images').getPublicUrl(fileName);
+                textarea.value = (textarea.value ? textarea.value + '\n' : '') + publicUrlData.publicUrl;
+                showToast('Đã thêm ảnh vào thư viện!');
+            } else {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    textarea.value = (textarea.value ? textarea.value + '\n' : '') + e.target.result;
+                    showToast('Đã thêm ảnh vào thư viện (Chế độ Demo)!');
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        async function handleImageUpload(fileInput, targetInputId) {
+            const file = fileInput.files[0];
+            if (!file) return;
+
+            if (isCloudMode && supabaseClient) {
+                showToast('Đang tải ảnh lên Supabase Cloud...');
+                const fileName = `${Date.now()}_${file.name.replace(/[^a-zA-Z0-9.]/g, '')}`;
+                const { data, error } = await supabaseClient.storage.from('images').upload(fileName, file);
+                if (error) {
+                    showToast('Lỗi upload ảnh: ' + error.message);
+                    return;
+                }
+                const { data: publicUrlData } = supabaseClient.storage.from('images').getPublicUrl(fileName);
+                document.getElementById(targetInputId).value = publicUrlData.publicUrl;
+                showToast('Tải ảnh lên thành công!');
+            } else {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById(targetInputId).value = e.target.result;
+                    showToast('Đã chọn ảnh từ máy (Chế độ Demo)!');
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Lưu cấu hình Supabase
+        function saveSupabaseConfig() {
+            showToast('Cấu hình máy chủ đã được thiết lập sẵn cho cửa hàng.');
+        }
+
+        function clearSupabaseConfig() {
+            showToast('Cấu hình Cloud là bắt buộc trên website công khai.');
+        }
+
+        // ==================== TIỆN ÍCH CHUNG ====================
+        function openModal(id) {
+            const m = document.getElementById(id);
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            const m = document.getElementById(id);
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function setSlide(index) {
+            const slides = document.querySelectorAll('.banner-slide');
+            const tabs = document.querySelectorAll('.slide-tab');
+            if (slides.length === 0) return;
+            activeSlide = index % slides.length;
+
+            slides.forEach((s, i) => {
+                s.classList.toggle('opacity-100', i === activeSlide);
+                s.classList.toggle('opacity-0', i !== activeSlide);
+                s.classList.toggle('pointer-events-none', i !== activeSlide);
+            });
+
+            tabs.forEach((t, i) => {
+                t.classList.toggle('border-cps-red', i === activeSlide);
+                t.classList.toggle('text-cps-red', i === activeSlide);
+                t.classList.toggle('font-bold', i === activeSlide);
+                t.classList.toggle('border-transparent', i !== activeSlide);
+                t.classList.toggle('text-gray-600', i !== activeSlide);
+            });
+        }
+
+        function startCountdown() {
+            let totalSeconds = 5 * 3600 + 42 * 60 + 19;
+            setInterval(() => {
+                if (totalSeconds <= 0) totalSeconds = 6 * 3600;
+                totalSeconds--;
+                document.getElementById('cd-hours').textContent = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
+                document.getElementById('cd-mins').textContent = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
+                document.getElementById('cd-secs').textContent = String(totalSeconds % 60).padStart(2, '0');
+            }, 1000);
+        }
+
+        function toggleCategoryMenu() {
+            document.getElementById('category-dropdown').classList.toggle('hidden');
+        }
+
+        function cycleLocation() {
+            locationIdx = (locationIdx + 1) % locations.length;
+            document.getElementById('current-location').textContent = locations[locationIdx];
+            showToast(`Khu vực xem giá: ${locations[locationIdx]}`);
+        }
+
+        function openTradeInModal() {
+            openModal('tradein-modal');
+            calculateTradeIn();
+        }
+
+        function calculateTradeIn() {
+            const base = parseInt(document.getElementById('old-phone-select').value);
+            const mult = parseFloat(document.getElementById('old-phone-condition').value);
+            const finalVal = Math.round((base * mult + 2000000) / 10000) * 10000;
+            document.getElementById('tradein-result').textContent = formatVND(finalVal);
+        }
+
+        let toastTimeout;
+        function showToast(msg) {
+            const toast = document.getElementById('toast-notification');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 3200);
+        }
+
+        window.onload = function() {
+            initBackend();
+            loadAllData();
+            updateCartUI();
+            startCountdown();
+            setInterval(() => setSlide(activeSlide + 1), 5000);
+        };
+    </script>
+</body>
+</html>
