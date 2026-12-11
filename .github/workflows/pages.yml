@@ -27,10 +27,11 @@ jobs:
         uses: actions/configure-pages@v5
         with:
           enablement: true
+      # A fresh workflow run creates exactly one github-pages artifact.
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: ./
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
